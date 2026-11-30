@@ -28,6 +28,11 @@ randomizing leaves them alone, and pinned (☆) for quick access.
 Typing `intro` in the search starts a guided introduction that unlocks the app
 one synthesis stage at a time; progress is kept per browser.
 
+Typing `/mockups` opens four static design directions for the interface
+(Rail, Console, Glyph, Tiles), each in a dark and a light version. ←/→ switch
+direction, T flips dark/light, Esc closes. They are pictures only; no control
+in them is wired to the app.
+
 ## Interface colour
 
 Click the **lissa** title to cycle the interface highlight: Lime (the

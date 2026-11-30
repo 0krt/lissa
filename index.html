@@ -3229,7 +3229,7 @@ header h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; 
       <kbd>esc</kbd>
     </div>
     <div class="ps-results" id="ps-results" role="listbox" aria-label="Matching parameters"></div>
-    <div class="ps-foot">↑↓ choose · ↵ show in sidebar · ☆ pin to canvas · type <kbd>intro</kbd> + ↵ for the guided intro</div>
+    <div class="ps-foot">↑↓ choose · ↵ show in sidebar · ☆ pin to canvas · type <kbd>intro</kbd> + ↵ for the guided intro · <kbd>/mockups</kbd> for design directions</div>
   </div>
 </div>
 
@@ -12241,6 +12241,7 @@ function closeSearch(restore) {
 psInput.addEventListener('input', () => {
   if (!intro && psInput.value.trim().toLowerCase() === 'intro') { closeSearch(false); startIntro(); return; }
   if (/^\/?modes$/.test(psInput.value.trim().toLowerCase())) { closeSearch(false); toggleAdvModes(); return; }
+  if (/^\/?mockups?$/.test(psInput.value.trim().toLowerCase())) { closeSearch(false); openMockups(); return; }
   if (/^\/?automate$/.test(psInput.value.trim().toLowerCase())) { closeSearch(false); setAutomate(!autoOn, true); return; }
   if (/^(theme|hue|interface colou?r)$/.test(psInput.value.trim().toLowerCase())) { closeSearch(false); cycleUiTheme(); return; }
   psSel = 0; psRender();
@@ -13419,6 +13420,442 @@ initSectionHeaders();
 initPanelToggleState();
 updateIntervalLabelContrast();
 
+</script>
+<!-- ── Mockups (hidden: type "/mockups" into the search) ──────────────────────
+     Four static design directions for the interface, each in a dark and a
+     light version. Nothing here is wired to the app; it is a picture of what the
+     panel could look like. ←/→ change mockup, T flips dark/light, Esc closes. -->
+<div class="mk" id="mockups" role="dialog" aria-modal="true" aria-label="Interface mockups" hidden>
+  <div class="mk-bar">
+    <span class="mk-title">mockups</span>
+    <div class="mk-pick" role="tablist" aria-label="Design direction"></div>
+    <div class="mk-theme" role="group" aria-label="Theme">
+      <button type="button" data-th="dark">dark</button><button type="button" data-th="light">light</button>
+    </div>
+    <button type="button" class="mk-close" aria-label="Close mockups">esc ✕</button>
+  </div>
+  <p class="mk-note"></p>
+  <div class="mk-stage"><div class="mk-scale"></div></div>
+</div>
+<style>
+  .mk { position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; background: #050506; color: #d8d8dc; }
+  .mk[hidden] { display: none; }
+  .mk-bar { flex: none; display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-bottom: 1px solid #222228; flex-wrap: wrap; }
+  .mk-title { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #8b8b98; }
+  .mk-pick, .mk-theme { display: flex; gap: 4px; flex-wrap: wrap; }
+  .mk-bar button { font: inherit; font-size: 12px; color: #bdbcc6; background: none; border: 1px solid #33333b; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  .mk-bar button:hover { color: #fff; border-color: #6a6a7b; }
+  .mk-bar button[aria-pressed="true"], .mk-bar button[aria-selected="true"] { color: #0b0b0d; background: #e8e8ec; border-color: #e8e8ec; }
+  .mk-bar button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .mk-close { margin-left: auto; }
+  .mk-note { flex: none; margin: 0; padding: 8px 16px 0; font-size: 12px; color: #8b8b98; line-height: 1.45; }
+  .mk-stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+  .mk-scale { position: absolute; left: 50%; top: 50%; width: 1280px; height: 800px; transform-origin: 0 0; }
+  .mk-scale > div { width: 1280px; height: 800px; position: relative; overflow: hidden; border-radius: 14px; }
+  .mk svg { display: block; overflow: visible; }
+
+  /* A · Rail ─ pill faders on soft grey */
+  .mk-a { --bg:#dcdcd9; --frame:#e7e7e4; --line:#c3c3c0; --ink:#141414; --mute:#6b6b69; --dot:#c6c6c3; --fill:#acacaa; --curve:#cfcfcc; background: var(--bg); color: var(--ink); }
+  .mk-a.dark { --bg:#17171a; --frame:#1f1f23; --line:#34343a; --ink:#ececea; --mute:#85858c; --dot:#3c3c43; --fill:#4b4b53; --curve:#2a2a30; }
+  .mk-a .a-top { position: absolute; left: 64px; right: 64px; top: 40px; display: flex; align-items: flex-end; gap: 40px; }
+  .mk-a .a-k { font-size: 15px; letter-spacing: 0.08em; color: var(--mute); }
+  .mk-a .a-name { margin-top: 6px; font-size: 19px; letter-spacing: 0.16em; display: flex; align-items: center; gap: 12px; }
+  .mk-a .a-tabs { margin-left: auto; display: flex; gap: 26px; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); }
+  .mk-a .a-tabs b { color: var(--ink); font-weight: 400; border-bottom: 1.5px solid var(--ink); padding-bottom: 4px; }
+  .mk-a .a-plus { font-size: 34px; line-height: 0.8; font-weight: 300; }
+  .mk-a .a-frame { position: absolute; left: 64px; top: 112px; width: 1152px; height: 330px; border-radius: 36px; background: var(--frame); overflow: hidden; }
+  .mk-a .a-scale { position: absolute; left: 64px; top: 456px; width: 1152px; height: 20px; font-size: 14px; letter-spacing: 0.06em; color: var(--mute); }
+  .mk-a .a-scale span { position: absolute; transform: translateX(-50%); }
+  .mk-a .a-scale span.on { color: var(--ink); }
+  .mk-a .a-rail { position: absolute; left: 64px; top: 500px; width: 1152px; height: 290px; }
+  .mk-a .a-lab { font-size: 13px; letter-spacing: 0.06em; fill: var(--mute); }
+  .mk-a .a-val { font-size: 13px; fill: var(--ink); }
+
+  /* B · Console ─ outlined cards, big numerals, a tick dial */
+  .mk-b { --bg:#e8ece3; --ink:#232421; --mute:#8a8d85; --faint:#c0c4ba; --inv:#232421; --on-inv:#eef1ea; background: var(--bg); color: var(--ink); }
+  .mk-b.dark { --bg:#191b19; --ink:#e3e7dd; --mute:#8d9189; --faint:#3c403a; --inv:#e3e7dd; --on-inv:#191b19; }
+  .mk-b .b-h { position: absolute; left: 56px; top: 36px; font-size: 64px; letter-spacing: -0.01em; line-height: 1; }
+  .mk-b .b-sub { position: absolute; left: 60px; top: 112px; font-size: 15px; color: var(--mute); letter-spacing: 0.04em; }
+  .mk-b .b-burger { position: absolute; left: 584px; top: 52px; width: 54px; }
+  .mk-b .b-burger i { display: block; height: 2px; background: var(--ink); margin-bottom: 12px; }
+  .mk-b .b-pill { position: absolute; left: 56px; top: 156px; width: 584px; height: 112px; border: 1.25px solid var(--ink); border-radius: 56px; display: flex; align-items: center; padding: 0 16px 0 26px; gap: 14px; }
+  .mk-b .b-pm { width: 34px; height: 34px; border: 1.25px solid var(--ink); border-radius: 50%; display: grid; place-items: center; font-size: 22px; line-height: 1; }
+  .mk-b .b-ratio { font-size: 66px; line-height: 1; letter-spacing: -0.02em; }
+  .mk-b .b-desc { font-size: 17px; line-height: 1.3; flex: 1; }
+  .mk-b .b-card { position: absolute; top: 290px; width: 282px; height: 250px; border: 1.25px solid var(--ink); border-radius: 34px; padding: 24px 24px; }
+  .mk-b .b-card h4 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.04em; }
+  .mk-b .b-card em { font-style: normal; color: var(--mute); font-size: 14px; }
+  .mk-b .b-kv { position: absolute; left: 140px; font-size: 12px; letter-spacing: 0.06em; }
+  .mk-b .b-kv div { font-size: 32px; letter-spacing: -0.01em; line-height: 1.05; }
+  .mk-b .b-kv div s { text-decoration: none; color: var(--mute); }
+  .mk-b .b-wave { position: absolute; left: 24px; bottom: 26px; }
+  .mk-b .b-tbl { position: absolute; left: 56px; top: 566px; width: 584px; font-size: 16px; }
+  .mk-b .b-add { font-size: 14px; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 8px; }
+  .mk-b .b-row { display: grid; grid-template-columns: 110px 110px 80px 1fr 74px; align-items: center; height: 46px; border-top: 1px solid var(--ink); letter-spacing: 0.03em; }
+  .mk-b .b-row:last-child { border-bottom: 1px solid var(--ink); }
+  .mk-b .b-row.on { font-weight: 700; }
+  .mk-b .b-tg { justify-self: end; width: 70px; height: 32px; border-radius: 16px; border: 1.25px solid var(--ink); position: relative; font-size: 11px; font-weight: 400; }
+  .mk-b .b-tg::before { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; border: 1.25px solid var(--ink); background: var(--bg); box-sizing: border-box; }
+  .mk-b .b-tg::after { content: 'OFF'; position: absolute; right: 10px; top: 8px; }
+  .mk-b .b-tg.on { background: var(--inv); color: var(--on-inv); }
+  .mk-b .b-tg.on::before { left: auto; right: 3px; background: var(--on-inv); border-color: var(--on-inv); }
+  .mk-b .b-tg.on::after { content: 'ON'; right: auto; left: 10px; }
+  .mk-b .b-toast { position: absolute; right: 0; top: 0; width: 470px; padding: 26px 30px 26px 30px; background: var(--inv); color: var(--on-inv); border-bottom-left-radius: 34px; font-size: 15px; line-height: 1.45; }
+  .mk-b .b-toast b { display: block; font-weight: 400; font-size: 13px; letter-spacing: 0.06em; margin-bottom: 8px; opacity: 0.8; }
+  .mk-b .b-dial { position: absolute; left: 676px; top: 168px; }
+  .mk-b .b-dial-lab { position: absolute; left: 676px; width: 560px; text-align: center; top: 662px; font-size: 15px; letter-spacing: 0.1em; }
+  .mk-b .b-dial-big { position: absolute; left: 676px; width: 560px; text-align: center; top: 688px; font-size: 64px; letter-spacing: 0.02em; line-height: 1; }
+
+  /* C · Glyph ─ coloured line drawings per voice on a deep ground */
+  .mk-c { --bg:#121115; --ink:#cfc9d6; --mute:#77707f; --x:#e6a35a; --y:#68c0ad; --m:#b5a3e0; --l:#7f8ba8; --well:#1b1a20; background: var(--bg); color: var(--ink); }
+  .mk-c.light { --bg:#f4f0e8; --ink:#2a2530; --mute:#8d8593; --x:#b8701f; --y:#23806d; --m:#6a55a8; --l:#4d5a7a; --well:#ebe5da; }
+  .mk-c .c-row { position: absolute; left: 56px; height: 140px; width: 800px; }
+  .mk-c .c-big { position: absolute; left: 70px; top: -4px; font-size: 96px; font-weight: 400; line-height: 1; color: var(--ink); }
+  .mk-c .c-big small { display: block; font-size: 22px; margin-top: 4px; color: var(--mute); letter-spacing: .04em; }
+  .mk-c .c-lab { font-size: 24px; fill: var(--ink); }
+  .mk-c .c-lab.dim { fill: var(--mute); }
+  .mk-c .c-bar { position: absolute; left: 56px; right: 56px; bottom: 34px; display: flex; align-items: center; gap: 34px; font-size: 28px; color: var(--mute); }
+  .mk-c .c-bar b { color: var(--ink); font-weight: 400; border-bottom: 3px solid var(--ink); padding-bottom: 6px; }
+  .mk-c .c-bar .c-sp { margin-left: auto; color: var(--l); }
+  .mk-c .c-fig { position: absolute; left: 892px; top: 40px; width: 332px; height: 600px; border-radius: 22px; background: var(--well); }
+
+  /* D · Tiles ─ a grid of outlined modules */
+  .mk-d { --bg:#07080a; --tile:#0b0d10; --edge:#2a3038; --b:#4d9ce9; --r:#e4536c; --g:#4fdf8e; --ink:#c9d2dc; --mute:#6c7684; --sel:#c9d2dc; background: var(--bg); color: var(--ink); }
+  .mk-d.light { --bg:#eef1f4; --tile:#ffffff; --edge:#cdd4dc; --b:#1d6bbd; --r:#c42d4a; --g:#108e4c; --ink:#1b2129; --mute:#66707c; --sel:#1b2129; }
+  .mk-d .d-h { position: absolute; left: 40px; top: 34px; display: flex; align-items: baseline; gap: 18px; }
+  .mk-d .d-h b { font-size: 28px; font-weight: 400; color: var(--b); letter-spacing: 0.02em; }
+  .mk-d .d-h span { font-size: 14px; color: var(--mute); letter-spacing: 0.06em; }
+  .mk-d .d-grid { position: absolute; left: 40px; top: 92px; display: grid; grid-template-columns: repeat(7, 92px); grid-auto-rows: 92px; gap: 12px; }
+  .mk-d .d-t { position: relative; border: 1.5px solid var(--edge); border-radius: 10px; background: var(--tile); }
+  .mk-d .d-t.sel { border-color: var(--sel); }
+  .mk-d .d-t svg { position: absolute; inset: 0; }
+  .mk-d .d-t i { position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; font-style: normal; font-size: 10px; letter-spacing: 0.06em; color: var(--mute); }
+  .mk-d .d-txt { font-size: 22px; fill: var(--b); }
+  .mk-d .d-fig { position: absolute; left: 800px; top: 92px; width: 440px; height: 508px; border: 1.5px solid var(--edge); border-radius: 14px; background: var(--tile); }
+  .mk-d .d-det { position: absolute; left: 40px; top: 724px; width: 1200px; height: 52px; border: 1.5px solid var(--edge); border-radius: 10px; background: var(--tile); display: flex; align-items: center; gap: 20px; padding: 0 20px; font-size: 15px; }
+  .mk-d .d-det .k { color: var(--r); letter-spacing: 0.08em; }
+  .mk-d .d-det .v { color: var(--ink); min-width: 70px; }
+  .mk-d .d-det .s { flex: 1; height: 4px; background: var(--edge); border-radius: 2px; position: relative; }
+  .mk-d .d-det .s::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 25%; background: var(--g); border-radius: 2px; }
+  .mk-d .d-det .s::after { content: ''; position: absolute; left: 25%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--tile); border: 2px solid var(--g); box-sizing: border-box; }
+  .mk-d .d-det .m { color: var(--mute); font-size: 13px; }
+  .mk-d .d-side { position: absolute; left: 800px; top: 616px; width: 440px; height: 92px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+</style>
+<script>
+(() => {
+  const mkEl = document.getElementById('mockups');
+  const pickEl = mkEl.querySelector('.mk-pick');
+  const noteEl = mkEl.querySelector('.mk-note');
+  const scaleEl = mkEl.querySelector('.mk-scale');
+  const MK_KEY = 'lissa.mockups';
+  const f = n => +n.toFixed(1);
+
+  // A Lissajous figure as an SVG path: x = sin(fx·t + ph), y = sin(fy·t), optionally damped.
+  function liss(cx, cy, rx, ry, fx, fy, ph, damp = 0, turns = 1, n = 720) {
+    let d = '';
+    for (let i = 0; i <= n; i++) {
+      const t = (i / n) * Math.PI * 2 * turns, e = Math.exp(-damp * t);
+      d += (i ? 'L' : 'M') + f(cx + rx * e * Math.sin(fx * t + ph)) + ' ' + f(cy - ry * e * Math.sin(fy * t));
+    }
+    return d;
+  }
+  // One waveform across a box: sine, triangle, saw or square.
+  function wave(x0, y0, w, h, cycles, shape = 'sin', ph = 0, n = 240) {
+    const fn = {
+      sin: p => Math.sin(p),
+      tri: p => (2 / Math.PI) * Math.asin(Math.sin(p)),
+      saw: p => 1 - 2 * (((p / (2 * Math.PI)) % 1 + 1) % 1),
+      sqr: p => Math.sin(p) >= 0 ? 1 : -1,
+    }[shape];
+    let d = '';
+    for (let i = 0; i <= n; i++) {
+      const u = i / n;
+      d += (i ? 'L' : 'M') + f(x0 + u * w) + ' ' + f(y0 - (h / 2) * fn(u * cycles * Math.PI * 2 + ph));
+    }
+    return d;
+  }
+  const svg = (w, h, inner, extra = '') => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" ${extra} aria-hidden="true">${inner}</svg>`;
+
+  // ── A · Rail ─────────────────────────────────────────────────────────────
+  function mockA() {
+    const W = 1152, H = 330;
+    const ratios = ['1:1', '2:1', '3:2', '4:3', '5:4', '6:5', '7:6', '9:8'];
+    const xs = ratios.map((_, i) => 64 + i * ((W - 128) / (ratios.length - 1)));
+    // Envelope curve: x(t) drawn as a soft filled area, with a node on each grid line.
+    const mid = 196, amp = 46;
+    const yAt = x => mid - amp * Math.sin(((x - 64) / (W - 128)) * Math.PI * 2 * 1.5 + 0.4);
+    let area = `M64 ${mid}`;
+    for (let x = 64; x <= W - 64; x += 6) area += `L${x} ${f(yAt(x))}`;
+    area += `L${W - 64} ${mid}Z`;
+    let line = '';
+    for (let x = 64; x <= W - 64; x += 6) line += (x === 64 ? 'M' : 'L') + x + ' ' + f(yAt(x));
+    const frame = svg(W, H, `
+      ${xs.map(x => `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="var(--line)" stroke-width="1.5"/>`).join('')}
+      <line x1="0" y1="${mid}" x2="${W}" y2="${mid}" stroke="var(--line)" stroke-width="1.5"/>
+      <path d="${area}" fill="var(--curve)"/>
+      <path d="${line}" fill="none" stroke="var(--fill)" stroke-width="1.5"/>
+      <path d="${liss(W / 2, 168, 210, 128, 3, 2, Math.PI / 2)}" fill="none" stroke="var(--ink)" stroke-width="2"/>
+      ${xs.map(x => `<circle cx="${x}" cy="${f(yAt(x))}" r="6" fill="var(--mute)" stroke="var(--frame)" stroke-width="2.5"/>`).join('')}
+    `);
+    // Faders: value 0..1, bipolar ones fill from the centre.
+    const faders = [
+      ['amp x', 0.92, false, '1.00'], ['freq x', 0.5, false, '3'], ['amp y', 0.92, false, '1.00'], ['freq y', 0.36, false, '2'],
+      ['phase', 0.75, true, '.50π'], ['detune', 0.56, true, '+2¢'], ['damp', 0.0, false, 'off'], ['trail', 0.62, false, '62%'],
+      ['glow', 0.34, false, '34%'], ['stroke', 0.22, false, '1.2'],
+    ];
+    const fw = 56, fh = 226, top = 18, gap = (W - 128 - fw) / (faders.length - 1);
+    let rail = `<text x="10" y="${top + 26}" class="a-lab">+</text><text x="10" y="${top + fh / 2 + 5}" class="a-lab">0</text><text x="10" y="${top + fh - 14}" class="a-lab">–</text>
+      <text x="${W - 22}" y="${top + 26}" class="a-lab">+</text><text x="${W - 22}" y="${top + fh / 2 + 5}" class="a-lab">0</text><text x="${W - 22}" y="${top + fh - 14}" class="a-lab">–</text>`;
+    faders.forEach(([lab, v, bi, val], i) => {
+      const x = 64 + i * gap, cx = x + fw / 2, y0 = top + 26, y1 = top + fh - 26;
+      const ky = y1 - v * (y1 - y0), base = bi ? (y0 + y1) / 2 : y1;
+      rail += `<rect x="${x}" y="${top}" width="${fw}" height="${fh}" rx="${fw / 2}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`;
+      for (let k = 0; k < 5; k++) rail += `<circle cx="${cx}" cy="${f(y0 + k * (y1 - y0) / 4)}" r="5.5" fill="var(--dot)"/>`;
+      if (Math.abs(ky - base) > 2) rail += `<rect x="${cx - 14}" y="${f(Math.min(ky, base) - 14)}" width="28" height="${f(Math.abs(ky - base) + 28)}" rx="14" fill="var(--fill)"/>`;
+      rail += `<circle cx="${cx}" cy="${f(ky)}" r="17" fill="var(--ink)"/>`;
+      rail += `<text x="${cx}" y="${top + fh + 26}" text-anchor="middle" class="a-lab">${lab}</text>`;
+      rail += `<text x="${cx}" y="${top + fh + 46}" text-anchor="middle" class="a-val">${val}</text>`;
+    });
+    return `<div class="mk-a">
+      <div class="a-top">
+        <div><div class="a-k">Patch</div><div class="a-name">FIFTH, SLOW ${svg(16, 10, '<path d="M1 1l7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.6"/>')}</div></div>
+        <div class="a-tabs"><b>shape</b><span>sound</span><span>look</span><span>motion</span><span>setup</span></div>
+        <div class="a-plus">+</div>
+      </div>
+      <div class="a-frame">${frame}</div>
+      <div class="a-scale">${ratios.map((r, i) => `<span class="${r === '3:2' ? 'on' : ''}" style="left:${xs[i]}px">${r}</span>`).join('')}</div>
+      <div class="a-rail">${svg(W, 290, rail)}</div>
+    </div>`;
+  }
+
+  // ── B · Console ──────────────────────────────────────────────────────────
+  function mockB() {
+    const ring = (r, p, sw = 6) => {
+      const c = 2 * Math.PI * r;
+      return `<circle cx="0" cy="0" r="${r}" fill="none" stroke="var(--faint)" stroke-width="${sw}"/>
+        <circle cx="0" cy="0" r="${r}" fill="none" stroke="var(--ink)" stroke-width="${sw}" stroke-dasharray="${f(c * p)} ${f(c)}" transform="rotate(-90)"/>`;
+    };
+    const card = (left, name, sub, amp, freq, waveOn, fx, vert) => `
+      <div class="b-card" style="left:${left}px">
+        <h4>${name}</h4><em>${sub}</em>
+        <div class="b-kv" style="top:22px">AMPLITUDE<div>${amp}</div></div>
+        <div class="b-kv" style="top:88px">FREQUENCY<div>${freq}</div></div>
+        <div class="b-kv" style="top:154px">WAVE<div>${['SIN', 'TRI', 'SQR'].map(w => w === waveOn ? w : `<s>${w}</s>`).join(' ').replace(/ <s>SQR<\/s>/, '')}</div></div>
+        <div class="b-wave">${vert
+          ? svg(96, 120, `<path d="${(() => { let d = ''; for (let i = 0; i <= 160; i++) { const u = i / 160; d += (i ? 'L' : 'M') + f(48 + 40 * Math.sin(u * fx * Math.PI * 2)) + ' ' + f(u * 120); } return d; })()}" fill="none" stroke="var(--ink)" stroke-width="1.8"/>`)
+          : svg(96, 120, `<path d="${wave(0, 60, 96, 80, fx / 2, waveOn === 'TRI' ? 'tri' : 'sin')}" fill="none" stroke="var(--ink)" stroke-width="1.8"/><line x1="0" y1="118" x2="96" y2="118" stroke="var(--faint)" stroke-width="1.5"/>`)}</div>
+      </div>`;
+    // Phase dial: a ring of ticks around the figure, the dot marks the phase.
+    const R = 236, cx = 280, cy = 244;
+    let ticks = '';
+    for (let i = 0; i < 72; i++) {
+      const a = (i / 72) * Math.PI * 2 - Math.PI / 2, long = i % 6 === 0;
+      const r0 = R - (long ? 18 : 10);
+      ticks += `<line x1="${f(cx + r0 * Math.cos(a))}" y1="${f(cy + r0 * Math.sin(a))}" x2="${f(cx + R * Math.cos(a))}" y2="${f(cy + R * Math.sin(a))}" stroke="var(--ink)" stroke-width="${long ? 2.5 : 1.5}" stroke-linecap="round"/>`;
+    }
+    const pa = -Math.PI / 2 + Math.PI / 2;   // 0.50π, measured from the top
+    const dial = svg(560, 520, `${ticks}
+      <circle cx="${f(cx + (R - 42) * Math.cos(pa))}" cy="${f(cy + (R - 42) * Math.sin(pa))}" r="15" fill="var(--ink)"/>
+      <path d="${liss(cx, cy, 146, 136, 3, 2, Math.PI / 2)}" fill="none" stroke="var(--ink)" stroke-width="1.8"/>`);
+    return `<div class="mk-b">
+      <div class="b-h">lissa</div>
+      <div class="b-sub">parametric figure generator</div>
+      <div class="b-burger"><i></i><i></i><i></i></div>
+      <div class="b-pill">
+        <span class="b-pm">−</span><span class="b-ratio">3:2</span><span class="b-pm">+</span>
+        <span class="b-desc">Perfect fifth,<br>two cents sharp.</span>
+        ${svg(92, 92, `<g transform="translate(46 46)">${ring(40, 0.68)}<text x="0" y="6" text-anchor="middle" font-size="17" fill="var(--ink)">68%</text></g>`)}
+      </div>
+      ${card(56, 'X AXIS', 'edit', '1.00', '3', 'SIN', 3, false)}
+      ${card(358, 'Y AXIS', 'edit', '1.00', '2', 'TRI', 2, true)}
+      <div class="b-tbl">
+        <div class="b-add">+ ADD LFO</div>
+        <div class="b-row"><span>LFO 1</span><span>PHASE</span><span>SINE</span><span>0.25 HZ · 40%</span><span class="b-tg"></span></div>
+        <div class="b-row on"><span>LFO 2</span><span>AMP X</span><span>TRI</span><span>0.10 HZ · 15%</span><span class="b-tg on"></span></div>
+        <div class="b-row"><span>EVOLVE</span><span>RATIO</span><span>DRIFT</span><span>EVERY 32 BARS</span><span class="b-tg"></span></div>
+        <div class="b-row on"><span>MIDI</span><span>NOTE</span><span>CH 1</span><span>C4 · 261.6 HZ</span><span class="b-tg on"></span></div>
+      </div>
+      <div class="b-toast"><b>2:43 PM</b>Audio is on. The figure now follows the note you play; release the key and it settles back to 3:2.</div>
+      <div class="b-dial">${dial}</div>
+      <div class="b-dial-lab">PHASE</div>
+      <div class="b-dial-big">0.50π</div>
+    </div>`;
+  }
+
+  // ── C · Glyph ────────────────────────────────────────────────────────────
+  function mockC() {
+    // Amount: an open arc, thick where set. Offset: a circle with a hand at the angle.
+    const amount = (x, hue, p0) => { const r = 46, a0 = Math.PI * 0.8, a1 = a0 + Math.PI * 1.4 * p0, a2 = Math.PI * 2.2;
+      const P = a => `${f(x + r * Math.cos(a))} ${f(62 + r * Math.sin(a))}`;
+      return `<path d="M${P(a0)}A${r} ${r} 0 1 1 ${P(a2)}" fill="none" stroke="var(${hue})" stroke-width="3" opacity="0.35" stroke-linecap="round"/>
+        <path d="M${P(a0)}A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${P(a1)}" fill="none" stroke="var(${hue})" stroke-width="9" stroke-linecap="round"/>`; };
+    const hand = (x, hue, ang) => { const a = ang - Math.PI / 2;
+      return `<circle cx="${x}" cy="62" r="46" fill="none" stroke="var(${hue})" stroke-width="3"/>
+        <line x1="${x}" y1="62" x2="${f(x + 38 * Math.cos(a))}" y2="${f(62 + 38 * Math.sin(a))}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="${x}" cy="62" r="5" fill="var(--ink)"/>`; };
+    // Damping as a filled decay, the way an envelope reads.
+    const decay = (x0, w, hue, k) => {
+      let d = `M${x0} 110`;
+      for (let i = 0; i <= 60; i++) { const u = i / 60; d += `L${f(x0 + u * w)} ${f(110 - 96 * Math.exp(-k * u))}`; }
+      return `<path d="${d}L${x0 + w} 110Z" fill="var(${hue})" opacity="0.9"/>`;
+    };
+    // Each row opens with a thin hue stem and the row's name, written vertically.
+    const row = (top, hue, name, big, small, body) => `<div class="c-row" style="top:${top}px">
+        ${svg(800, 140, `<line x1="4" y1="4" x2="4" y2="128" stroke="var(${hue})" stroke-width="8" stroke-linecap="round"/>
+          <text transform="translate(34 128) rotate(-90)" style="font-size:18px;letter-spacing:.14em;fill:var(${hue})">${name}</text>` + body)}
+        ${big !== null ? `<div class="c-big">${big}<small>${small}</small></div>` : ''}
+      </div>`;
+    const lab = (x, y, t, dim, anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}" class="c-lab${dim ? ' dim' : ''}">${t}</text>`;
+    const rx = row(40, '--x', 'X AXIS', '3', '× freq', `
+        <path d="${wave(250, 62, 230, 104, 1.5, 'sin', Math.PI / 2)}" fill="none" stroke="var(--x)" stroke-width="3"/>
+        ${amount(570, '--x', 1)}${hand(700, '--x', Math.PI / 2)}
+        ${lab(570, 136, 'amp')}${lab(700, 136, 'phase')}`);
+    const ry = row(196, '--y', 'Y AXIS', '2', '× freq', `
+        <path d="${wave(250, 62, 230, 104, 1, 'tri')}" fill="none" stroke="var(--y)" stroke-width="3"/>
+        <path d="${wave(250, 62, 230, 52, 1.5, 'sin', Math.PI / 2)}" fill="none" stroke="var(--x)" stroke-width="2" opacity="0.5"/>
+        ${amount(570, '--y', 1)}${hand(700, '--y', 0.06)}
+        ${lab(570, 136, 'amp')}${lab(700, 136, '+2¢')}`);
+    const rm = row(352, '--m', 'MOTION', null, '', `
+        <text x="70" y="50" style="font-size:30px;fill:var(--ink)">lfo 1</text>
+        <text x="70" y="92" style="font-size:22px;fill:var(--mute)">→ phase</text>
+        <path d="${wave(250, 62, 230, 96, 2, 'sin')}" fill="none" stroke="var(--m)" stroke-width="3"/>
+        <path d="${wave(250, 62, 230, 36, 0.5, 'sin')}" fill="none" stroke="var(--x)" stroke-width="2" opacity="0.5"/>
+        ${decay(530, 220, '--m', 3.2)}
+        ${lab(250, 136, '0.25 Hz', true, 'start')}${lab(750, 136, 'damp', true, 'end')}`);
+    let comb = '';
+    for (let i = 0; i < 10; i++) { const x = 250 + i * 25; comb += `<line x1="${x}" y1="14" x2="${x}" y2="110" stroke="var(--l)" stroke-width="3" opacity="${f(1 - i * 0.09)}"/>`; }
+    let glow = '';
+    for (let i = 4; i >= 0; i--) glow += `<circle cx="640" cy="62" r="${12 + i * 10}" fill="var(--l)" opacity="${f(0.12 + (4 - i) * 0.05)}"/>`;
+    glow += `<circle cx="640" cy="62" r="10" fill="var(--ink)"/>`;
+    const rl = row(508, '--l', 'LOOK', null, '', `
+        <g stroke="var(--ink)"><path d="M70 30h110" stroke-width="2"/><path d="M70 62h110" stroke-width="5"/><path d="M70 96h110" stroke-width="10"/></g>
+        <path d="M250 110H480" stroke="var(--l)" stroke-width="2.5"/>${comb}${glow}
+        ${lab(70, 136, 'stroke', false, 'start')}${lab(250, 136, 'trail', false, 'start')}${lab(640, 136, 'glow')}`);
+    const fig = svg(332, 600, `<defs><linearGradient id="mkc-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--x)"/><stop offset="0.5" stop-color="var(--m)"/><stop offset="1" stop-color="var(--y)"/></linearGradient></defs>
+        <path d="${liss(166, 290, 130, 230, 3, 2, Math.PI / 2)}" fill="none" stroke="url(#mkc-g)" stroke-width="2.5"/>
+        <text x="166" y="580" text-anchor="middle" font-size="18" fill="var(--mute)">perfect 5th +2¢</text>`);
+    return `<div class="mk-c">
+      ${rx}${ry}${rm}${rl}
+      <div class="c-fig">${fig}</div>
+      <div class="c-bar"><b>shape</b><span>sound</span><span>look</span><span>motion</span><span>setup</span>
+        <span class="c-sp">fifth, slow</span>
+        ${svg(64, 32, '<path d="M4 16L22 4V28Z M60 16L42 4V28Z" fill="none" stroke="var(--l)" stroke-width="2.5" stroke-linejoin="round"/>')}
+        ${svg(32, 32, '<path d="M8 16h16M16 8v16" stroke="var(--l)" stroke-width="3"/>')}
+      </div>
+    </div>`;
+  }
+
+  // ── D · Tiles ────────────────────────────────────────────────────────────
+  function mockD() {
+    const S = 92;
+    const B = 'var(--b)', R = 'var(--r)', G = 'var(--g)';
+    const p = (d, c = B, w = 2) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const t = (s, c = B, size = 22) => `<text x="46" y="${size > 18 ? 52 : 50}" text-anchor="middle" class="d-txt" style="fill:${c};font-size:${size}px">${s}</text>`;
+    const arc = (p0, c) => { const r = 24, a0 = Math.PI * 0.75, a1 = a0 + Math.PI * 1.5 * p0, a2 = Math.PI * 2.25;
+      const P = a => `${f(46 + r * Math.cos(a))} ${f(44 + r * Math.sin(a))}`;
+      return p(`M${P(a0)}A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${P(a1)}`, c, 6) + p(`M${P(a1)}A${r} ${r} 0 0 1 ${P(a2)}`, 'var(--edge)', 6); };
+    const geo = (fx, fy, ph, c = B) => p(liss(46, 42, 26, 22, fx, fy, ph), c, 1.6);
+    const tiles = [
+      [geo(1, 2, 0, G), 'lateral', 1], [geo(1, 1, 0.6), 'con'], [geo(-1, 1, 0.6), 'counter'], [p((() => { let d = ''; for (let i = 0; i <= 180; i++) { const th = i / 180 * Math.PI, r = 24 * Math.cos(3 * th); d += (i ? 'L' : 'M') + f(46 + r * Math.cos(th)) + ' ' + f(42 + r * Math.sin(th)); } return d; })(), B, 1.6), 'rose'], [geo(3, 2, Math.PI / 2), 'torus'], [p(wave(20, 42, 52, 30, 2)), 'raw'], [t('3:2', G, 26), 'ratio', 1],
+      [p(wave(20, 42, 52, 34, 1), R) + p('M60 30h10v8h-10z M62 30v-4a3 3 0 0 1 6 0v4', B, 1.6), 'sine'], [p(wave(20, 42, 52, 34, 1, 'tri'), R), 'tri'], [p(wave(20, 42, 52, 34, 1, 'saw'), R), 'saw'], [p(wave(20, 42, 52, 34, 1, 'sqr'), R), 'square'], [p((() => { let d = ''; for (let i = 0; i <= 26; i++) d += (i ? 'L' : 'M') + (20 + i * 2) + ' ' + f(42 + 16 * Math.sin(i * 7.3) * Math.sin(i * 0.4)); return d; })(), R), 'noise'], [p(wave(20, 42, 52, 30, 3), R) + p(wave(20, 42, 52, 10, 1), B, 1.2), 'fm'], [p('M20 58C34 58 34 26 46 26S58 58 72 58', B, 1.6) + p('M20 58C34 58 38 34 50 34S62 58 72 58', R, 1.2), 'skew'],
+      [arc(1, G), 'amp x'], [arc(1, G), 'amp y'], [t('3', B, 30), 'freq x'], [t('2', B, 30), 'freq y'], [p('M46 18v12M46 54v12', R) + `<circle cx="46" cy="42" r="11" fill="none" stroke="${B}" stroke-width="2"/>`, 'phase', 2], [p('M18 22v42M18 22C28 52 48 60 76 62', B) + '', 'damp'], [t('+2¢', B, 20), 'detune'],
+      [Array.from({ length: 12 }, (_, i) => { const a = i / 12 * Math.PI * 2; return `<circle cx="${f(46 + 22 * Math.cos(a))}" cy="${f(42 + 22 * Math.sin(a))}" r="2" fill="${R}"/>`; }).join('') + `<circle cx="46" cy="42" r="12" fill="none" stroke="${R}" stroke-width="2"/>`, 'symmetry'],
+      [[0, 1, 2, 3].map(i => `<circle cx="${30 + i * 10}" cy="42" r="12" fill="none" stroke="${R}" stroke-width="2" opacity="${1 - i * 0.22}"/>`).join(''), 'trail'],
+      [p('M24 42a22 22 0 1 0 44 0a22 22 0 1 0-44 0', R, 1.2) + `<circle cx="46" cy="42" r="9" fill="none" stroke="${R}" stroke-width="2"/>` + Array.from({ length: 16 }, (_, i) => { const a = i / 16 * Math.PI * 2; return `<circle cx="${f(46 + 15 * Math.cos(a))}" cy="${f(42 + 15 * Math.sin(a))}" r="1.3" fill="${R}"/>`; }).join(''), 'glow'],
+      [`<circle cx="34" cy="42" r="10" fill="${R}"/><circle cx="46" cy="42" r="10" fill="${B}"/><circle cx="58" cy="42" r="10" fill="${G}"/>`, 'colour'],
+      [p('M22 30h48', B, 1.5) + p('M22 42h48', B, 3) + p('M22 56h48', B, 6), 'stroke'],
+      [p('M30 54l16 8 16-8V34l-16-8-16 8z M30 34l16 8 16-8 M46 42v20', B, 1.6), '3d lift'],
+      [`<rect x="40" y="20" width="12" height="44" rx="2" fill="${G}"/>`, 'column', 1],
+      [p(wave(18, 42, 56, 30, 1), B, 1.6) + [0.12, 0.38, 0.62, 0.88].map(u => `<circle cx="${f(18 + u * 56)}" cy="${f(42 - 15 * Math.sin(u * Math.PI * 2))}" r="3.5" fill="${G}"/>`).join(''), 'lfo 1', 1],
+      [p(wave(18, 42, 56, 30, 2, 'tri'), B, 1.6), 'lfo 2'],
+      [p('M18 60Q34 20 50 40T76 26', B, 1.6) + `<circle cx="18" cy="60" r="3.5" fill="${G}"/><circle cx="50" cy="40" r="3.5" fill="${G}"/><circle cx="76" cy="26" r="3.5" fill="${G}"/>`, 'evolve'],
+      [p('M18 30h18M18 42h18M18 54h18', B, 1.5) + p('M36 30C50 30 50 42 74 42M36 54C50 54 50 42 74 42M36 42H74', B, 1.5), 'route'],
+      [p('M20 62L66 22', R, 2) + p('M20 62L66 62', B, 1.5), 'ramp'],
+      [p('M20 58h12V30h40', R, 2) + p('M58 18l-8 12 8 0', B, 1.5).replace('8 0', '0 0'), 'retrig'],
+      [t('120', B, 22) + '<text x="46" y="66" text-anchor="middle" style="fill:var(--mute);font-size:9px;letter-spacing:.1em">BPM</text>', 'tempo'],
+      [Array.from({ length: 16 }, (_, i) => `<circle cx="${28 + (i % 4) * 12}" cy="${24 + Math.floor(i / 4) * 12}" r="4" fill="none" stroke="${i === 6 ? R : B}" stroke-width="1.6"/>`).join(''), 'midi'],
+      [p((() => { let d = ''; for (let i = 0; i <= 28; i++) d += (i ? 'L' : 'M') + (18 + i * 2) + ' ' + f(42 + 16 * Math.sin(i * 2.1) * Math.exp(-Math.abs(i - 14) / 6)); return d; })(), R, 1.6), 'audio in'],
+      [`<circle cx="24" cy="30" r="6" fill="none" stroke="${B}" stroke-width="1.6"/><circle cx="68" cy="54" r="6" fill="none" stroke="${B}" stroke-width="1.6"/>` + p('M24 36C24 64 68 22 68 48', R, 1.8), 'wave out'],
+      [`<circle cx="46" cy="42" r="20" fill="none" stroke="${B}" stroke-width="1.6"/><circle cx="46" cy="42" r="9" fill="${R}"/>`, 'record'],
+      [`<circle cx="44" cy="42" r="20" fill="none" stroke="${B}" stroke-width="1.6"/>` + p('M24 42h30M46 34l8 8-8 8', B, 1.8), 'export'],
+      [p('M30 22h24l10 10v32H30z M54 22v10h10', B, 1.6) + p('M38 46h18M38 54h12', R, 1.6), 'patch'],
+      [`<rect x="26" y="22" width="40" height="40" rx="8" fill="none" stroke="${B}" stroke-width="1.6"/>` + [[36, 32], [56, 32], [46, 42], [36, 52], [56, 52]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="${R}"/>`).join(''), 'randomize'],
+    ];
+    const grid = tiles.map(([g, lab, st]) => `<div class="d-t${st === 2 ? ' sel' : ''}">${svg(S, S, g)}<i>${lab}</i></div>`).join('');
+    const fig = svg(440, 508, `
+      <line x1="40" y1="254" x2="400" y2="254" stroke="var(--edge)" stroke-width="1.2"/><line x1="220" y1="40" x2="220" y2="468" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="${liss(220, 254, 170, 190, 3, 2, Math.PI / 2)}" fill="none" stroke="var(--g)" stroke-width="2"/>
+      <circle cx="${f(220 + 170 * Math.sin(Math.PI / 2 + 0.9 * 3))}" cy="${f(254 - 190 * Math.sin(0.9 * 2))}" r="6" fill="var(--r)"/>
+      <text x="24" y="34" style="fill:var(--mute);font-size:13px;letter-spacing:.06em">x 3 · y 2 · δ 0.50π</text>`);
+    const side = [['shape', 1], ['sound'], ['look'], ['motion']].map(([n, on]) =>
+      `<div class="d-t${on ? ' sel' : ''}">${svg(100, 92, `<text x="50" y="52" text-anchor="middle" style="fill:${on ? 'var(--g)' : 'var(--mute)'};font-size:16px;letter-spacing:.06em">${n}</text>`)}</div>`).join('');
+    return `<div class="mk-d">
+      <div class="d-h"><b>lissa</b><span>patch · fifth-slow</span><span>/ find</span></div>
+      <div class="d-grid">${grid}</div>
+      <div class="d-fig">${fig}</div>
+      <div class="d-side">${side}</div>
+      <div class="d-det"><span class="k">PHASE</span><span class="v">0.50π</span><span class="s"></span><span class="m">lfo 1 · 40%</span><span class="m">🔒 unlocked</span></div>
+    </div>`;
+  }
+
+  const MOCKS = [
+    { name: 'Rail', build: mockA, note: 'Pill faders in a row under one framed view. The ratio presets become the scale under the frame, and the faint curve is x(t). Quiet, all grey; the only weight is the fader caps.' },
+    { name: 'Console', build: mockB, note: 'Outlined cards with large numerals, written-out state ("Perfect fifth, two cents sharp") and switch rows for modulation. The phase is a tick dial wrapped round the figure.' },
+    { name: 'Glyph', build: mockC, note: 'One coloured row per layer (X, Y, motion, look). Each control is drawn as what it does: the wave itself, an arc for amount, a clock hand for phase, a filled decay for damping, fading lines for trail.' },
+    { name: 'Tiles', build: mockD, note: 'Every control is a square module with a glyph and a caption; the selected tile opens in the strip below. Three signal colours: blue for structure, red for waves and sources, green for what is on.' },
+  ];
+
+  let mkIdx = 0, mkTheme = 'dark';
+  try { const s = JSON.parse(localStorage.getItem(MK_KEY) || '{}'); if (s.i >= 0 && s.i < MOCKS.length) mkIdx = s.i; if (s.t === 'light' || s.t === 'dark') mkTheme = s.t; } catch (e) {}
+
+  MOCKS.forEach((m, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'tab'); b.textContent = `${String.fromCharCode(65 + i)} · ${m.name}`;
+    b.addEventListener('click', () => mkShow(i, mkTheme));
+    pickEl.appendChild(b);
+  });
+  mkEl.querySelectorAll('.mk-theme button').forEach(b => b.addEventListener('click', () => mkShow(mkIdx, b.dataset.th)));
+  mkEl.querySelector('.mk-close').addEventListener('click', closeMockups);
+
+  function mkFit() {
+    const stage = mkEl.querySelector('.mk-stage');
+    const w = stage.clientWidth - 24, h = stage.clientHeight - 24;
+    const s = Math.max(0.1, Math.min(w / 1280, h / 800));
+    scaleEl.style.transform = `scale(${s}) translate(-50%, -50%)`;
+  }
+  function mkShow(i, th) {
+    mkIdx = i; mkTheme = th;
+    scaleEl.innerHTML = MOCKS[i].build();
+    scaleEl.firstElementChild.classList.add(th);
+    noteEl.textContent = `${String.fromCharCode(65 + i)} · ${MOCKS[i].name} — ${MOCKS[i].note}`;
+    pickEl.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-selected', String(k === i)));
+    mkEl.querySelectorAll('.mk-theme button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.th === th)));
+    try { localStorage.setItem(MK_KEY, JSON.stringify({ i, t: th })); } catch (e) {}
+    mkFit();
+  }
+  let mkReturn = null;
+  function openMockups() {
+    mkReturn = document.activeElement;
+    mkEl.hidden = false;
+    mkShow(mkIdx, mkTheme);
+    mkEl.querySelector('.mk-close').focus();
+  }
+  function closeMockups() {
+    mkEl.hidden = true;
+    if (mkReturn && mkReturn.focus) try { mkReturn.focus(); } catch (e) {}
+  }
+  mkEl.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeMockups();
+    else if (e.key === 'ArrowRight') mkShow((mkIdx + 1) % MOCKS.length, mkTheme);
+    else if (e.key === 'ArrowLeft') mkShow((mkIdx + MOCKS.length - 1) % MOCKS.length, mkTheme);
+    else if (e.key === 't' || e.key === 'T') mkShow(mkIdx, mkTheme === 'dark' ? 'light' : 'dark');
+    else { if (e.key !== 'Tab') e.stopPropagation(); return; }   // keep the app's own shortcuts out while this is open
+    e.preventDefault(); e.stopPropagation();
+  });
+  window.addEventListener('resize', () => { if (!mkEl.hidden) mkFit(); });
+  window.openMockups = openMockups;
+  window.__mkShow = (i, th) => { if (mkEl.hidden) openMockups(); mkShow(i, th); };
+})();
 </script>
 </body>
 </html>
