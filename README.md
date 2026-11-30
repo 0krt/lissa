@@ -28,10 +28,11 @@ randomizing leaves them alone, and pinned (☆) for quick access.
 Typing `intro` in the search starts a guided introduction that unlocks the app
 one synthesis stage at a time; progress is kept per browser.
 
-Typing `/mockups` opens four static design directions for the interface
-(Rail, Console, Glyph, Tiles), each in a dark and a light version. ←/→ switch
-direction, T flips dark/light, Esc closes. They are pictures only; no control
-in them is wired to the app.
+Typing `/mockups` opens a small picker of skins for the interface: rail,
+console, glyph and tiles, each dark or light, plus the original. Layout and
+controls stay the same; only the shapes and colours of the elements change. A
+figure still drawn in the previous skin's colours follows; colours you picked
+yourself stay. The choice is kept per browser.
 
 ## Interface colour
 
@@ -41,5 +42,5 @@ follows it. The choice is kept per browser.
 
 ## Storage
 
-UI state, locks, the readout toggle, the interface colour and intro progress are kept in
+UI state, locks, the readout toggle, the interface colour, the skin and intro progress are kept in
 `localStorage`. Nothing leaves the browser.
