@@ -33,7 +33,9 @@ Typing `/mockups` opens a small picker of skins for the interface: rail,
 console and tiles, each dark or light, plus the original. Layout and
 controls stay the same; only the shapes and colours of the elements change. A
 figure still drawn in the previous skin's colours follows; colours you picked
-yourself stay. The choice is kept per browser.
+yourself stay. While a skin is on, the picker also switches the box style
+(card, hairline, inset, band, brackets) and the slider style (thin, fill,
+fader). The choice is kept per browser.
 
 ## Interface colour
 

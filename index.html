@@ -2083,6 +2083,67 @@ header h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; 
 :root[data-skin="tiles"] header h1 { color: var(--accent2); }
 :root[data-skin="tiles"] .tab-btn[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 
+
+/* Box and slider variants, switched from the /mockups picker. They only take
+   effect while a skin is on (data-skin), never on the original. */
+:root[data-skin][data-box="hairline"] .section {
+  background: transparent; border: 1px solid var(--muted); border-radius: 0; box-shadow: none;
+}
+:root[data-skin][data-box="hairline"] .section > .section-label { border-radius: 0; }
+:root[data-skin][data-box="inset"] .section {
+  background: var(--bg); border: 0; border-radius: 12px;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(0,0,0,0.25);
+}
+:root[data-skin][data-mode="light"][data-box="inset"] .section { box-shadow: inset 0 2px 5px rgba(0,0,0,0.14), inset 0 0 0 1px rgba(0,0,0,0.06); }
+:root[data-skin][data-box="band"] .section { overflow: hidden; }
+:root[data-skin][data-box="band"] .section > .section-label,
+:root[data-skin][data-box="band"] .section > .section-label:hover { background: var(--accent); color: var(--on-accent); border-bottom-color: transparent; }
+:root[data-skin][data-box="band"] .section > .section-label * { color: inherit; border-color: currentColor; }
+:root[data-skin][data-box="band"] .section > .sec-help,
+:root[data-skin][data-box="band"] .section > .sec-help:hover,
+:root[data-skin][data-box="band"] .section > .sec-help * { color: var(--on-accent) !important; border-color: var(--on-accent) !important; background: transparent; }
+:root[data-skin][data-box="brackets"] .section {
+  --bk: 16px; --bw: 2px; border: 0; border-radius: 0; box-shadow: none;
+  background:
+    linear-gradient(var(--accent), var(--accent)) top left / var(--bk) var(--bw) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) top left / var(--bw) var(--bk) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) top right / var(--bk) var(--bw) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) top right / var(--bw) var(--bk) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom left / var(--bk) var(--bw) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom left / var(--bw) var(--bk) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom right / var(--bk) var(--bw) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom right / var(--bw) var(--bk) no-repeat;
+}
+:root[data-skin][data-box="brackets"] .section > .section-label { background: transparent; border-bottom-color: transparent; }
+
+/* Sliders: --v (0..1) is kept up to date by the picker's script while a
+   variant is on, so the fill tracks the value even when an LFO moves it. */
+:root[data-skin][data-slider="fill"] input[type=range] {
+  height: 18px !important; border: 0 !important; border-radius: 3px;
+  background: linear-gradient(to right, var(--accent) calc(var(--v, 0) * 100%), var(--track) 0) !important;
+}
+:root[data-skin][data-slider="fill"] input[type=range]::-webkit-slider-thumb {
+  width: 3px; height: 18px; border-radius: 0; border: 0; background: var(--text); box-shadow: none; transform: none;
+}
+:root[data-skin][data-slider="fill"] input[type=range]::-moz-range-thumb {
+  width: 3px; height: 18px; border-radius: 0; border: 0; background: var(--text); box-shadow: none;
+}
+:root[data-skin][data-slider="fader"] input[type=range] {
+  height: 6px !important; border: 0 !important; border-radius: 3px;
+  background: linear-gradient(to right, var(--accent) calc(var(--v, 0) * 100%), var(--track) 0) !important;
+}
+:root[data-skin][data-slider="fader"] input[type=range]::-webkit-slider-thumb {
+  width: 18px; height: 18px; border-radius: 50%; border: 0; background: var(--text); box-shadow: 0 0 0 3px var(--card);
+}
+:root[data-skin][data-slider="fader"] input[type=range]::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%; border: 0; background: var(--text); box-shadow: 0 0 0 3px var(--card);
+}
+@media (pointer: coarse) {
+  :root[data-skin][data-slider="fill"] input[type=range] { background: linear-gradient(to right, var(--accent) calc(var(--v, 0) * 100%), var(--track) 0) center / 100% 18px no-repeat !important; height: 30px !important; }
+  :root[data-skin][data-slider="fader"] input[type=range] { background: linear-gradient(to right, var(--accent) calc(var(--v, 0) * 100%), var(--track) 0) center / 100% 6px no-repeat !important; height: 30px !important; }
+}
+.skin-dock .sk-l { align-self: center; color: var(--muted); font-size: 10px; letter-spacing: 0.08em; padding: 0 2px 0 4px; }
+
 /* The picker that /mockups opens. It wears the current skin too. */
 .skin-dock {
   position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 60;
@@ -13618,6 +13679,16 @@ updateIntervalLabelContrast();
     <button type="button" data-mode="dark">dark</button><button type="button" data-mode="light">light</button>
   </div>
   <span class="sk-sep" aria-hidden="true"></span>
+  <div class="sk-g"><span class="sk-l">box</span>
+  <div class="sk-g sk-var" role="group" aria-label="Box style" data-var="box">
+    <button type="button" data-v="">card</button><button type="button" data-v="hairline">hairline</button><button type="button" data-v="inset">inset</button><button type="button" data-v="band">band</button><button type="button" data-v="brackets">brackets</button>
+  </div></div>
+  <span class="sk-sep" aria-hidden="true"></span>
+  <div class="sk-g"><span class="sk-l">slider</span>
+  <div class="sk-g sk-var" role="group" aria-label="Slider style" data-var="slider">
+    <button type="button" data-v="">thin</button><button type="button" data-v="fill">fill</button><button type="button" data-v="fader">fader</button>
+  </div></div>
+  <span class="sk-sep" aria-hidden="true"></span>
   <button type="button" id="skin-close" aria-label="Close the skin picker">✕</button>
 </div>
 <script>
@@ -13640,6 +13711,38 @@ updateIntervalLabelContrast();
   const pick = document.getElementById('skin-pick');
   const modeBtns = [...document.querySelectorAll('#skin-mode button')];
   let cur = { id: '', mode: 'dark' };
+  const vars = { box: '', slider: '' };
+  const varGroups = [...document.querySelectorAll('#skin-dock .sk-var')];
+  function syncVars(save) {
+    const root = document.documentElement;
+    Object.entries(vars).forEach(([k, v]) => { if (v) root.dataset[k] = v; else delete root.dataset[k]; });
+    varGroups.forEach(g => g.querySelectorAll('button').forEach(b => {
+      b.setAttribute('aria-pressed', String(!!cur.id && b.dataset.v === vars[g.dataset.var]));
+      b.disabled = !cur.id;
+    }));
+    if (save) { try { localStorage.setItem(KEY, JSON.stringify({ ...cur, ...vars })); } catch (e) {} }
+    trackFill();
+  }
+  varGroups.forEach(g => g.querySelectorAll('button').forEach(b =>
+    b.addEventListener('click', () => { vars[g.dataset.var] = b.dataset.v; syncVars(true); })));
+  // Filled sliders need each value as a fraction (--v). Values also move
+  // without input events (LFOs, MIDI, presets), so a frame loop keeps the
+  // visible ones current while a filled variant is on.
+  let fillRaf = 0;
+  function trackFill() {
+    const on = !!cur.id && !!vars.slider;
+    if (!on) { cancelAnimationFrame(fillRaf); fillRaf = 0; return; }
+    if (fillRaf) return;
+    const tick = () => {
+      document.querySelectorAll('.tab-panel:not([hidden]) input[type=range], .pin-dock input[type=range], .auto-dock input[type=range]').forEach(r => {
+        const lo = +r.min || 0, hi = r.max === '' ? 100 : +r.max;
+        const v = hi > lo ? ((+r.value - lo) / (hi - lo)).toFixed(4) : '0';
+        if (r._v !== v) { r._v = v; r.style.setProperty('--v', v); }
+      });
+      fillRaf = requestAnimationFrame(tick);
+    };
+    fillRaf = requestAnimationFrame(tick);
+  }
 
   const figOf = s => {
     const k = SKINS.find(x => x.id === s.id);
@@ -13665,7 +13768,7 @@ updateIntervalLabelContrast();
     if (typeof drawWavePreview === 'function') drawWavePreview();
     pick.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.skin === cur.id)));
     modeBtns.forEach(b => { b.setAttribute('aria-pressed', String(!!cur.id && b.dataset.mode === cur.mode)); b.disabled = !cur.id; });
-    if (save) { try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch (e) {} }
+    syncVars(save);
   }
 
   SKINS.forEach(s => {
@@ -13690,6 +13793,7 @@ updateIntervalLabelContrast();
 
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (saved) { vars.box = saved.box || ''; vars.slider = saved.slider || ''; }
   if (saved && RETIRED[saved.id]) { cur = { id: saved.id, mode: saved.mode === 'light' ? 'light' : 'dark' }; applySkin('', 'dark', true); }
   else if (saved && SKINS.some(s => s.id === saved.id)) applySkin(saved.id, saved.mode, false);
   else applySkin('', 'dark', false);
