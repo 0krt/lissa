@@ -36,7 +36,8 @@ figure still drawn in the previous skin's colours follows; colours you picked
 yourself stay. While a skin is on, the picker also switches the box style
 (card, hairline, inset, band, brackets), the subsection box style (wash,
 hairline, inset, band, brackets, none), the slider style (thin, fill, fader),
-the bar thickness, and the round cap (filled or empty, bordered or not). The choice is kept per browser.
+the bar thickness, the round cap size, the round cap (filled or empty,
+bordered or not) and the main highlight colour. The choice is kept per browser.
 
 ## Interface colour
 
