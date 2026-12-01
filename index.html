@@ -571,6 +571,28 @@
     height: 34px;
     margin-top: 6px;
   }
+  /* The waveform display heads the SOUND tab and stays put under the tab bar
+     while the rest of the tab scrolls beneath it. */
+  .wave-scope {
+    position: sticky; top: calc(var(--tabbar-h, 64px) - var(--sb-pt, 20px)); z-index: 5;
+    margin: -16px calc(-1 * var(--sb-px, 16px)) 0; padding: 10px var(--sb-px, 16px) 10px;
+    background: var(--panel); border-bottom: 1px solid var(--border);
+  }
+  .wave-scope .param-header { display: flex; align-items: center; margin-bottom: 0; }
+  .wave-scope .param-header label { margin-right: auto; }
+  .wave-scope .wave-preview { margin-top: 4px; height: 40px; }
+  /* Pinned, the same display rides above the figure. */
+  .scope-dock {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 3;
+    width: min(420px, calc(100% - 120px)); height: 64px; padding: 6px;
+    background: var(--dock, rgba(17,17,21,0.86)); border: 1px solid var(--border); border-radius: var(--card-radius, 6px);
+    pointer-events: auto;
+  }
+  .scope-dock[hidden] { display: none; }
+  .scope-dock canvas { display: block; width: 100%; height: 100%; border-radius: 2px; }
+  .scope-dock .dk-x { position: absolute; top: 2px; right: 4px; background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 11px; opacity: 0; }
+  .scope-dock:hover .dk-x, .scope-dock .dk-x:focus-visible { opacity: 1; }
+  @media (hover: none) { .scope-dock .dk-x { opacity: 1; } }
 
   /* The drawing surface is the whole browser window, fixed behind the chrome.
      The figure is still laid out inside .canvas-area — same size, same place —
@@ -1954,7 +1976,7 @@ header h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; 
 
 /* ── Mockup skins (type "/mockups" into the search) ────────────────────────
    Same layout and controls; only the shapes and colours of the elements
-   change. Four skins (rail, console, glyph, tiles), each dark or light, set by
+   change. Three skins (rail, console, tiles), each dark or light, set by
    data-skin and data-mode on <html>. Without data-skin nothing here applies. */
 :root[data-skin][data-mode="light"] {
   --accent-hi: color-mix(in srgb, var(--accent) 78%, black);
@@ -1998,17 +2020,17 @@ header h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; 
 /* Console: outlined. Hairline ink borders on cards and controls, inverted
    blocks for what is on, thin grooves with a small solid cap. */
 :root[data-skin="console"] {
-  --bg: #141614; --panel: #191b19; --card: #191b19; --popover: #1d201d;
-  --text: #e3e7dd; --label: #c4c8be; --muted: #8f938b; --border: #30342f; --card-border: #e3e7dd;
-  --control-border: #9ca096; --track: #464a43; --accent: #e3e7dd; --accent2: #a9c4ae; --on-accent: #191b19; --focus: #ffffff;
+  --bg: #121214; --panel: #17171a; --card: #1f1f23; --popover: #1f1f23;
+  --text: #ececea; --label: #b8b8bd; --muted: #8f8f96; --border: #2c2c31; --card-border: #ececea;
+  --control-border: #6c6c74; --track: #3a3a41; --accent: #ececea; --accent2: #a4a4ac; --on-accent: #141414; --focus: #ffffff;
   --card-radius: 22px; --radius: 999px; --btn-radius: 999px; --ctl-radius: 999px; --pill-radius: 999px;
   --track-h: 2px; --track-radius: 1px;
   --thumb-w: 14px; --thumb-h: 14px; --thumb-radius: 50%; --thumb-ring: var(--card); --thumb-shadow: 0 0 0 3px var(--card);
 }
 :root[data-skin="console"][data-mode="light"] {
-  --bg: #dfe3d9; --panel: #e8ece3; --card: #e8ece3; --popover: #eef1ea;
-  --text: #232421; --label: #3d3f3a; --muted: #62655e; --border: #c9cdc2; --card-border: #232421;
-  --control-border: #5e615a; --track: #b5b9ae; --accent: #232421; --accent2: #3f6248; --on-accent: #eef1ea; --focus: #000000;
+  --bg: #cfcfcc; --panel: #dcdcd9; --card: #e7e7e4; --popover: #e7e7e4;
+  --text: #141414; --label: #363635; --muted: #5d5d5b; --border: #c4c4c1; --card-border: #141414;
+  --control-border: #868683; --track: #c6c6c3; --accent: #141414; --accent2: #4a4a47; --on-accent: #eeeeeb; --focus: #000000;
 }
 :root[data-skin="console"] .section { border-width: 1.25px; border-style: solid; }
 :root[data-skin="console"] input[type=range] { border: 0; }
@@ -2029,31 +2051,6 @@ header h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; 
 }
 :root[data-skin="console"] .checkbox-row input[type=checkbox]:checked { background: var(--text); }
 :root[data-skin="console"] .checkbox-row input[type=checkbox]:checked::after { left: 15px; background: var(--card); border-color: var(--card); }
-
-/* Glyph: deep ground, a warm and a cool hue, square handles like envelope
-   points, lowercase labels. */
-:root[data-skin="glyph"] {
-  --bg: #0e0d11; --panel: #121115; --card: #19171d; --popover: #1d1b22;
-  --text: #ebe6f0; --label: #bdb6c6; --muted: #958e9f; --border: #26232b; --card-border: transparent;
-  --control-border: #6e6878; --track: #2e2b35; --accent: #e8a65c; --accent2: #6cc3b0; --on-accent: #121115; --focus: #ffffff;
-  --card-radius: 12px; --radius: 6px; --btn-radius: 6px; --ctl-radius: 4px; --pill-radius: 6px;
-  --track-h: 3px; --track-radius: 0px;
-  --thumb-w: 13px; --thumb-h: 13px; --thumb-radius: 2px; --thumb-ring: var(--card); --thumb-shadow: 0 0 0 2px var(--card);
-}
-:root[data-skin="glyph"][data-mode="light"] {
-  --bg: #ebe5da; --panel: #f4f0e8; --card: #fbf8f2; --popover: #fbf8f2;
-  --text: #2a2530; --label: #4a4350; --muted: #6c6573; --border: #e2dace; --card-border: transparent;
-  --control-border: #8d8593; --track: #d9d0c1; --accent: #9a560f; --accent2: #1c7562; --on-accent: #fbf8f2; --focus: #000000;
-}
-:root[data-skin="glyph"] input[type=range] { border: 0; }
-:root[data-skin="glyph"] .section-label, :root[data-skin="glyph"] .subsection-label, :root[data-skin="glyph"] .tab-btn,
-:root[data-skin="glyph"] .mod-group-label, :root[data-skin="glyph"] .vel-label, :root[data-skin="glyph"] header h1 { text-transform: lowercase; letter-spacing: 0.02em; }
-:root[data-skin="glyph"] .section-label { font-size: 16px; }
-:root[data-skin="glyph"] .subsection-label { font-size: 12px; }
-:root[data-skin="glyph"] header h1 { font-size: 18px; font-weight: 400; }
-:root[data-skin="glyph"] .section { border-left: 3px solid var(--accent); }
-:root[data-skin="glyph"] .mod-group, :root[data-skin="glyph"] .lfo-panel { border-left: 3px solid var(--accent2); }
-:root[data-skin="glyph"] .tab-btn[aria-selected="true"] { color: var(--text); border-bottom: 3px solid var(--text); }
 
 /* Tiles: every control an outlined square module; hollow ring caps; green for
    what is on, blue for structure. */
@@ -2085,6 +2082,67 @@ header h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; 
 :root[data-skin="tiles"] .wave-btn.active:hover, :root[data-skin="tiles"] .preset-btn.active:hover { background: var(--a1-soft); color: var(--accent); }
 :root[data-skin="tiles"] header h1 { color: var(--accent2); }
 :root[data-skin="tiles"] .tab-btn[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+
+
+/* Box and slider variants, switched from the /mockups picker. They only take
+   effect while a skin is on (data-skin), never on the original. */
+:root[data-skin][data-box="hairline"] .section {
+  background: transparent; border: 1px solid var(--muted); border-radius: 0; box-shadow: none;
+}
+:root[data-skin][data-box="hairline"] .section > .section-label { border-radius: 0; }
+:root[data-skin][data-box="inset"] .section {
+  background: var(--bg); border: 0; border-radius: 12px;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(0,0,0,0.25);
+}
+:root[data-skin][data-mode="light"][data-box="inset"] .section { box-shadow: inset 0 2px 5px rgba(0,0,0,0.14), inset 0 0 0 1px rgba(0,0,0,0.06); }
+:root[data-skin][data-box="band"] .section { overflow: hidden; }
+:root[data-skin][data-box="band"] .section > .section-label,
+:root[data-skin][data-box="band"] .section > .section-label:hover { background: var(--accent); color: var(--on-accent); border-bottom-color: transparent; }
+:root[data-skin][data-box="band"] .section > .section-label * { color: inherit; border-color: currentColor; }
+:root[data-skin][data-box="band"] .section > .sec-help,
+:root[data-skin][data-box="band"] .section > .sec-help:hover,
+:root[data-skin][data-box="band"] .section > .sec-help * { color: var(--on-accent) !important; border-color: var(--on-accent) !important; background: transparent; }
+:root[data-skin][data-box="brackets"] .section {
+  --bk: 16px; --bw: 2px; border: 0; border-radius: 0; box-shadow: none;
+  background:
+    linear-gradient(var(--accent), var(--accent)) top left / var(--bk) var(--bw) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) top left / var(--bw) var(--bk) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) top right / var(--bk) var(--bw) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) top right / var(--bw) var(--bk) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom left / var(--bk) var(--bw) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom left / var(--bw) var(--bk) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom right / var(--bk) var(--bw) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom right / var(--bw) var(--bk) no-repeat;
+}
+:root[data-skin][data-box="brackets"] .section > .section-label { background: transparent; border-bottom-color: transparent; }
+
+/* Sliders: --v (0..1) is kept up to date by the picker's script while a
+   variant is on, so the fill tracks the value even when an LFO moves it. */
+:root[data-skin][data-slider="fill"] input[type=range] {
+  height: 18px !important; border: 0 !important; border-radius: 3px;
+  background: linear-gradient(to right, var(--accent) calc(var(--v, 0) * 100%), var(--track) 0) !important;
+}
+:root[data-skin][data-slider="fill"] input[type=range]::-webkit-slider-thumb {
+  width: 3px; height: 18px; border-radius: 0; border: 0; background: var(--text); box-shadow: none; transform: none;
+}
+:root[data-skin][data-slider="fill"] input[type=range]::-moz-range-thumb {
+  width: 3px; height: 18px; border-radius: 0; border: 0; background: var(--text); box-shadow: none;
+}
+:root[data-skin][data-slider="fader"] input[type=range] {
+  height: 6px !important; border: 0 !important; border-radius: 3px;
+  background: linear-gradient(to right, var(--accent) calc(var(--v, 0) * 100%), var(--track) 0) !important;
+}
+:root[data-skin][data-slider="fader"] input[type=range]::-webkit-slider-thumb {
+  width: 18px; height: 18px; border-radius: 50%; border: 0; background: var(--text); box-shadow: 0 0 0 3px var(--card);
+}
+:root[data-skin][data-slider="fader"] input[type=range]::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%; border: 0; background: var(--text); box-shadow: 0 0 0 3px var(--card);
+}
+@media (pointer: coarse) {
+  :root[data-skin][data-slider="fill"] input[type=range] { background: linear-gradient(to right, var(--accent) calc(var(--v, 0) * 100%), var(--track) 0) center / 100% 18px no-repeat !important; height: 30px !important; }
+  :root[data-skin][data-slider="fader"] input[type=range] { background: linear-gradient(to right, var(--accent) calc(var(--v, 0) * 100%), var(--track) 0) center / 100% 6px no-repeat !important; height: 30px !important; }
+}
+.skin-dock .sk-l { align-self: center; color: var(--muted); font-size: 10px; letter-spacing: 0.08em; padding: 0 2px 0 4px; }
 
 /* The picker that /mockups opens. It wears the current skin too. */
 .skin-dock {
@@ -2358,6 +2416,10 @@ header h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; 
     </div>
 
     <div class="tab-panel" id="tab-sound" data-tab="sound" role="tabpanel" aria-labelledby="tabbtn-sound" tabindex="-1">
+      <div class="wave-scope" id="wave-scope">
+        <div class="param-header"><label>Waveform</label><button type="button" class="pin-btn" id="scope-pin" aria-pressed="false" aria-label="Pin the waveform display above the figure" title="Pin above the figure">☆</button></div>
+        <canvas class="wave-preview" id="wave-preview" width="208" height="28"></canvas>
+      </div>
       <div class="section" id="section-waves">
         <div class="section-label">Waves</div>
         <div class="param-row" style="margin-bottom:6px">
@@ -2378,7 +2440,6 @@ header h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; 
             <button class="wave-btn" data-axis="y" data-bwave="square">SQR</button>
           </div>
         </div>
-        <canvas class="wave-preview" id="wave-preview" width="208" height="28"></canvas>
       </div>
 
       <div class="section" id="section-waveform">
@@ -3313,6 +3374,7 @@ header h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; 
     </div>
     <pre class="synth-readout" id="synth-readout" aria-live="off" hidden></pre>
     <div class="ro-pop" id="ro-pop" role="dialog" aria-label="Edit stage" hidden></div>
+    <div class="scope-dock" id="scope-dock" role="img" aria-label="Waveform display" hidden><canvas id="scope-dock-canvas"></canvas><button type="button" class="dk-x" id="scope-dock-x" aria-label="Unpin the waveform display" title="Unpin">✕</button></div>
     <div class="pin-dock" id="pin-dock" role="region" aria-label="Pinned controls" hidden></div>
     <div class="auto-dock" id="auto-dock" role="region" aria-label="Automation timeline" hidden></div>
     <div id="rec-overlay" data-label=""></div>
@@ -6518,6 +6580,11 @@ function gcd(a, b) { return b < 0.01 ? a : gcd(b, a % b); }
 function lcm(a, b) { return (a * b) / gcd(a, b); }
 
 function drawWavePreview() {
+  drawWaveInto(waveCanvas, waveCtx);
+  const dock = document.getElementById('scope-dock');
+  if (dock && !dock.hidden) { const c = document.getElementById('scope-dock-canvas'); drawWaveInto(c, c.getContext('2d')); }
+}
+function drawWaveInto(waveCanvas, waveCtx) {
   // Match the backing store to the element's rendered size so the trace fills the
   // box exactly (the box is now fluid-width, sized by CSS to the sidebar).
   const cssW = waveCanvas.clientWidth || waveCanvas.width;
@@ -12453,7 +12520,7 @@ function setPins(keys) {
   pinnedKeys = keys.filter(k => MAP_TARGETS[k]).slice(0, PIN_MAX);
   uiState.pins = [...pinnedKeys];
   saveUiState();
-  document.querySelectorAll('.pin-btn').forEach(b => {
+  document.querySelectorAll('.pin-btn[data-pin]').forEach(b => {
     const on = pinnedKeys.includes(b.dataset.pin);
     b.textContent = on ? '★' : '☆';
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -12503,6 +12570,33 @@ function addPinButtons() {
     if (host.classList.contains('param-header') || host.classList.contains('checkbox-row')) host.style.display = 'flex';
   });
 }
+
+// ── Waveform display ───────────────────────────────────────────────────────────
+// It heads the SOUND tab and sticks under the tab bar; its star pins the same
+// display above the figure. The pin is a preference of this browser (uiState).
+(() => {
+  const pin = document.getElementById('scope-pin');
+  const dock = document.getElementById('scope-dock');
+  const tabBar = document.querySelector('.tab-bar');
+  function setScopePin(on, save) {
+    pin.textContent = on ? '★' : '☆';
+    pin.setAttribute('aria-pressed', on ? 'true' : 'false');
+    dock.hidden = !on;
+    if (save) { uiState.scopePin = on; saveUiState(); }
+    drawWavePreview();
+  }
+  pin.addEventListener('click', e => { e.preventDefault(); setScopePin(dock.hidden, true); });
+  document.getElementById('scope-dock-x').addEventListener('click', () => setScopePin(false, true));
+  const syncBar = () => sidebarEl && sidebarEl.style.setProperty('--tabbar-h', tabBar.offsetHeight + 'px');
+  syncBar();
+  if (window.ResizeObserver) {
+    new ResizeObserver(syncBar).observe(tabBar);
+    // Redraw at the real size whenever either display changes size (or first shows).
+    const ro = new ResizeObserver(() => drawWavePreview());
+    ro.observe(waveCanvas); ro.observe(dock);
+  }
+  setScopePin(!!uiState.scopePin, false);
+})();
 
 // ── Automation (/automate) ─────────────────────────────────────────────────────
 // A loop of `bars` 4/4 bars at `bpm`, with breakpoint lanes for any numeric
@@ -13585,6 +13679,16 @@ updateIntervalLabelContrast();
     <button type="button" data-mode="dark">dark</button><button type="button" data-mode="light">light</button>
   </div>
   <span class="sk-sep" aria-hidden="true"></span>
+  <div class="sk-g"><span class="sk-l">box</span>
+  <div class="sk-g sk-var" role="group" aria-label="Box style" data-var="box">
+    <button type="button" data-v="">card</button><button type="button" data-v="hairline">hairline</button><button type="button" data-v="inset">inset</button><button type="button" data-v="band">band</button><button type="button" data-v="brackets">brackets</button>
+  </div></div>
+  <span class="sk-sep" aria-hidden="true"></span>
+  <div class="sk-g"><span class="sk-l">slider</span>
+  <div class="sk-g sk-var" role="group" aria-label="Slider style" data-var="slider">
+    <button type="button" data-v="">thin</button><button type="button" data-v="fill">fill</button><button type="button" data-v="fader">fader</button>
+  </div></div>
+  <span class="sk-sep" aria-hidden="true"></span>
   <button type="button" id="skin-close" aria-label="Close the skin picker">✕</button>
 </div>
 <script>
@@ -13597,19 +13701,53 @@ updateIntervalLabelContrast();
   const SKINS = [
     { id: '', name: 'original' },
     { id: 'rail', name: 'rail', fig: { dark: ['#1f1f23', '#ececea'], light: ['#e7e7e4', '#141414'] } },
-    { id: 'console', name: 'console', fig: { dark: ['#191b19', '#e3e7dd'], light: ['#e8ece3', '#232421'] } },
-    { id: 'glyph', name: 'glyph', fig: { dark: ['#121115', '#e8a65c'], light: ['#f4f0e8', '#9a560f'] } },
+    { id: 'console', name: 'console', fig: { dark: ['#1f1f23', '#ececea'], light: ['#e7e7e4', '#141414'] } },
     { id: 'tiles', name: 'tiles', fig: { dark: ['#07080a', '#4fdf8e'], light: ['#f6f8fa', '#0e8546'] } },
   ];
   const ORIGINAL_BG = '#08080a';
+  // Skins that no longer exist: their figure colours, so a saved one hands back cleanly.
+  const RETIRED = { glyph: { dark: ['#121115', '#e8a65c'], light: ['#f4f0e8', '#9a560f'] } };
   const dock = document.getElementById('skin-dock');
   const pick = document.getElementById('skin-pick');
   const modeBtns = [...document.querySelectorAll('#skin-mode button')];
   let cur = { id: '', mode: 'dark' };
+  const vars = { box: '', slider: '' };
+  const varGroups = [...document.querySelectorAll('#skin-dock .sk-var')];
+  function syncVars(save) {
+    const root = document.documentElement;
+    Object.entries(vars).forEach(([k, v]) => { if (v) root.dataset[k] = v; else delete root.dataset[k]; });
+    varGroups.forEach(g => g.querySelectorAll('button').forEach(b => {
+      b.setAttribute('aria-pressed', String(!!cur.id && b.dataset.v === vars[g.dataset.var]));
+      b.disabled = !cur.id;
+    }));
+    if (save) { try { localStorage.setItem(KEY, JSON.stringify({ ...cur, ...vars })); } catch (e) {} }
+    trackFill();
+  }
+  varGroups.forEach(g => g.querySelectorAll('button').forEach(b =>
+    b.addEventListener('click', () => { vars[g.dataset.var] = b.dataset.v; syncVars(true); })));
+  // Filled sliders need each value as a fraction (--v). Values also move
+  // without input events (LFOs, MIDI, presets), so a frame loop keeps the
+  // visible ones current while a filled variant is on.
+  let fillRaf = 0;
+  function trackFill() {
+    const on = !!cur.id && !!vars.slider;
+    if (!on) { cancelAnimationFrame(fillRaf); fillRaf = 0; return; }
+    if (fillRaf) return;
+    const tick = () => {
+      document.querySelectorAll('.tab-panel:not([hidden]) input[type=range], .pin-dock input[type=range], .auto-dock input[type=range]').forEach(r => {
+        const lo = +r.min || 0, hi = r.max === '' ? 100 : +r.max;
+        const v = hi > lo ? ((+r.value - lo) / (hi - lo)).toFixed(4) : '0';
+        if (r._v !== v) { r._v = v; r.style.setProperty('--v', v); }
+      });
+      fillRaf = requestAnimationFrame(tick);
+    };
+    fillRaf = requestAnimationFrame(tick);
+  }
 
   const figOf = s => {
     const k = SKINS.find(x => x.id === s.id);
     if (k && k.fig) return k.fig[s.mode];
+    if (RETIRED[s.id]) return RETIRED[s.id][s.mode];
     return [ORIGINAL_BG, (UI_THEMES[uiTheme] || UI_THEMES[0]).accent];
   };
   function setColor(id, v) {
@@ -13630,7 +13768,7 @@ updateIntervalLabelContrast();
     if (typeof drawWavePreview === 'function') drawWavePreview();
     pick.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.skin === cur.id)));
     modeBtns.forEach(b => { b.setAttribute('aria-pressed', String(!!cur.id && b.dataset.mode === cur.mode)); b.disabled = !cur.id; });
-    if (save) { try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch (e) {} }
+    syncVars(save);
   }
 
   SKINS.forEach(s => {
@@ -13655,7 +13793,9 @@ updateIntervalLabelContrast();
 
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-  if (saved && SKINS.some(s => s.id === saved.id)) applySkin(saved.id, saved.mode, false);
+  if (saved) { vars.box = saved.box || ''; vars.slider = saved.slider || ''; }
+  if (saved && RETIRED[saved.id]) { cur = { id: saved.id, mode: saved.mode === 'light' ? 'light' : 'dark' }; applySkin('', 'dark', true); }
+  else if (saved && SKINS.some(s => s.id === saved.id)) applySkin(saved.id, saved.mode, false);
   else applySkin('', 'dark', false);
 })();
 </script>

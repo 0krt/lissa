@@ -15,7 +15,8 @@ The controls are split into five tabs.
   knot, raw waves), per-axis amplitude and frequency, damping and ratio
   presets.
 - **Sound** — waveforms, synthesis (FM/AM, sub oscillator),
-  audio output and input source.
+  audio output and input source. The waveform display heads the tab and stays
+  under the tab bar while the rest scrolls; its ☆ pins it above the figure.
 - **Look** — view, colour, stroke, symmetry, trail, 3D lift, construction view
   and column view.
 - **Motion** — LFOs and evolve.
@@ -29,10 +30,12 @@ Typing `intro` in the search starts a guided introduction that unlocks the app
 one synthesis stage at a time; progress is kept per browser.
 
 Typing `/mockups` opens a small picker of skins for the interface: rail,
-console, glyph and tiles, each dark or light, plus the original. Layout and
+console and tiles, each dark or light, plus the original. Layout and
 controls stay the same; only the shapes and colours of the elements change. A
 figure still drawn in the previous skin's colours follows; colours you picked
-yourself stay. The choice is kept per browser.
+yourself stay. While a skin is on, the picker also switches the box style
+(card, hairline, inset, band, brackets) and the slider style (thin, fill,
+fader). The choice is kept per browser.
 
 ## Interface colour
 
