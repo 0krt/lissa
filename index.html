@@ -2153,9 +2153,16 @@ header h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; 
   box-shadow: inset 0 2px 5px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(0,0,0,0.25);
 }
 :root[data-skin][data-mode="light"][data-sub="inset"] :is(.mod-group, .lfo-panel, .map-row) { box-shadow: inset 0 2px 4px rgba(0,0,0,0.14), inset 0 0 0 1px rgba(0,0,0,0.06); }
-:root[data-skin][data-sub="band"] :is(.mod-group, .lfo-panel, .map-row) { background: var(--wash); border: 0; border-top: 3px solid var(--accent); border-radius: 0 0 4px 4px; }
-:root[data-skin][data-sub="band"] :is(.mod-group, .lfo-panel) > :first-child,
-:root[data-skin][data-sub="band"] :is(.mod-group, .lfo-panel) > :first-child :is(.vel-label, .mod-group-label, .lfo-num) { color: var(--accent); }
+/* Band: the subsection's title sits in a solid strip of the highlight, the
+   way a section's title does with the band box. */
+:root[data-skin][data-sub="band"] :is(.mod-group, .lfo-panel) { background: var(--wash); border: 0; border-radius: 4px; overflow: hidden; }
+:root[data-skin][data-sub="band"] .map-row { background: var(--wash); border: 0; border-top: 3px solid var(--accent); border-radius: 0 0 4px 4px; }
+:root[data-skin][data-sub="band"] .mod-group > :first-child { margin: -7px -8px 7px; padding: 5px 8px; background: var(--accent); }
+:root[data-skin][data-sub="band"] .lfo-panel > :first-child { margin: -8px -10px 8px; padding: 5px 10px; background: var(--accent); }
+:root[data-skin][data-sub="band"] .subsection-label { background: var(--accent); padding: 5px 8px; border-bottom: 0; border-radius: 2px; }
+:root[data-skin][data-sub="band"] :is(.mod-group > :first-child, .lfo-panel > :first-child, .subsection-label),
+:root[data-skin][data-sub="band"] :is(.mod-group, .lfo-panel) > :first-child :is(.vel-label, .mod-group-label, .lfo-num, label, span) { color: var(--on-accent) !important; }
+:root[data-skin][data-sub="band"] :is(.mod-group, .lfo-panel) > :first-child :is(button, .pin-btn, .lock-btn) { color: var(--on-accent) !important; border-color: color-mix(in srgb, var(--on-accent) 55%, transparent) !important; }
 :root[data-skin][data-sub="brackets"] :is(.mod-group, .lfo-panel, .map-row) {
   --bk: 10px; --bw: 1.5px; border: 0; border-radius: 0;
   background:
@@ -2183,6 +2190,10 @@ header h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; 
   :root[data-skin][data-bar][data-slider="fader"] input[type=range] { height: max(30px, var(--bar-h)) !important; background-size: 100% var(--bar-h) !important; }
 }
 
+/* Round cap size, set from the picker apart from the bar thickness. */
+:root[data-skin][data-capsize]:not([data-slider="fill"]) input[type=range]::-webkit-slider-thumb { width: var(--cap-size) !important; height: var(--cap-size) !important; }
+:root[data-skin][data-capsize]:not([data-slider="fill"]) input[type=range]::-moz-range-thumb { width: var(--cap-size) !important; height: var(--cap-size) !important; }
+
 /* Round caps (thin and fader sliders): filled or empty, with or without an
    outer border ring. */
 :root[data-skin]:not([data-slider="fill"])[data-cap="filled"] input[type=range]::-webkit-slider-thumb { background: var(--accent); border: 0; }
@@ -2194,6 +2205,7 @@ header h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; 
 :root[data-skin]:not([data-slider="fill"])[data-edge="border"] input[type=range]::-moz-range-thumb { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--text); }
 :root[data-skin]:not([data-slider="fill"])[data-edge="none"] input[type=range]::-moz-range-thumb { box-shadow: none; }
 .skin-dock .sk-bar { width: 90px; margin: 0 4px; }
+.skin-dock .sk-col { width: 30px; height: 24px; padding: 0; margin: 0 4px; border: 1px solid var(--border); border-radius: 4px; background: none; cursor: pointer; }
 .skin-dock .sk-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; flex-basis: 100%; }
 
 /* The picker that /mockups opens. It wears the current skin too. */
@@ -13754,6 +13766,12 @@ updateIntervalLabelContrast();
     <div class="sk-g sk-var" role="group" aria-label="Bar thickness" data-var="bar"><button type="button" data-v="">auto</button></div>
   </div>
   <span class="sk-sep" aria-hidden="true"></span>
+  <div class="sk-g"><span class="sk-l">cap size</span>
+    <input type="range" class="sk-bar" id="skin-capsize" min="6" max="32" step="1" value="16" aria-label="Round cap size in pixels">
+    <span class="sk-l" id="skin-capsize-v"></span>
+    <div class="sk-g sk-var" role="group" aria-label="Round cap size" data-var="capsize"><button type="button" data-v="">auto</button></div>
+  </div>
+  <span class="sk-sep" aria-hidden="true"></span>
   <div class="sk-g"><span class="sk-l">cap</span>
   <div class="sk-g sk-var" role="group" aria-label="Round cap fill" data-var="cap">
     <button type="button" data-v="">auto</button><button type="button" data-v="filled">filled</button><button type="button" data-v="empty">empty</button>
@@ -13762,6 +13780,11 @@ updateIntervalLabelContrast();
   <div class="sk-g sk-var" role="group" aria-label="Round cap border" data-var="edge">
     <button type="button" data-v="">auto</button><button type="button" data-v="border">bordered</button><button type="button" data-v="none">no border</button>
   </div></div>
+  <span class="sk-sep" aria-hidden="true"></span>
+  <div class="sk-g"><span class="sk-l">highlight</span>
+    <input type="color" class="sk-col" id="skin-accent" value="#ececea" aria-label="Main highlight colour">
+    <div class="sk-g sk-var" role="group" aria-label="Main highlight colour" data-var="accent"><button type="button" data-v="">auto</button></div>
+  </div>
   <span class="sk-sep" aria-hidden="true"></span>
   <button type="button" id="skin-close" aria-label="Close the skin picker">✕</button>
   </div>
@@ -13786,7 +13809,9 @@ updateIntervalLabelContrast();
   const pick = document.getElementById('skin-pick');
   const modeBtns = [...document.querySelectorAll('#skin-mode button')];
   let cur = { id: '', mode: 'dark' };
-  const vars = { box: '', sub: '', slider: '', bar: '', cap: '', edge: '' };
+  const vars = { box: '', sub: '', slider: '', bar: '', capsize: '', cap: '', edge: '', accent: '' };
+  const capIn = document.getElementById('skin-capsize'), capV = document.getElementById('skin-capsize-v');
+  const accIn = document.getElementById('skin-accent');
   const barIn = document.getElementById('skin-bar'), barV = document.getElementById('skin-bar-v');
   const varGroups = [...document.querySelectorAll('#skin-dock .sk-var')];
   function syncVars(save) {
@@ -13796,6 +13821,19 @@ updateIntervalLabelContrast();
     else root.style.removeProperty('--bar-h');
     barV.textContent = vars.bar ? vars.bar + 'px' : '';
     barIn.disabled = !cur.id;
+    if (vars.capsize) { root.style.setProperty('--cap-size', vars.capsize + 'px'); capIn.value = vars.capsize; }
+    else root.style.removeProperty('--cap-size');
+    capV.textContent = vars.capsize ? vars.capsize + 'px' : '';
+    capIn.disabled = !cur.id;
+    // A chosen highlight overrides the skin's; the text on it turns dark or
+    // light by the colour's luminance.
+    if (cur.id && vars.accent) {
+      root.style.setProperty('--accent', vars.accent);
+      root.style.setProperty('--on-accent', lum(vars.accent) > 0.45 ? '#111111' : '#f4f4f2');
+    } else { root.style.removeProperty('--accent'); root.style.removeProperty('--on-accent'); }
+    accIn.value = vars.accent || (cur.id ? figOf(cur)[1] : '#ececea');
+    accIn.disabled = !cur.id;
+    if (typeof drawWavePreview === 'function') drawWavePreview();
     varGroups.forEach(g => g.querySelectorAll('button').forEach(b => {
       b.setAttribute('aria-pressed', String(!!cur.id && b.dataset.v === vars[g.dataset.var]));
       b.disabled = !cur.id;
@@ -13804,8 +13842,24 @@ updateIntervalLabelContrast();
     trackFill();
   }
   barIn.addEventListener('input', () => { vars.bar = barIn.value; syncVars(true); });
+  capIn.addEventListener('input', () => { vars.capsize = capIn.value; syncVars(true); });
+  function lum(hex) {
+    const c = hex.replace('#', '').match(/../g).map(x => parseInt(x, 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  // The figure's stroke follows the highlight while it is still drawn in the old one.
+  function setAccent(v) {
+    const prev = figOf(cur)[1];
+    vars.accent = v;
+    syncVars(true);
+    if (cur.id && params.strokeColor.toLowerCase() === prev) setColor('stroke-color', figOf(cur)[1]);
+  }
+  accIn.addEventListener('input', () => setAccent(accIn.value.toLowerCase()));
   varGroups.forEach(g => g.querySelectorAll('button').forEach(b =>
-    b.addEventListener('click', () => { vars[g.dataset.var] = b.dataset.v; syncVars(true); })));
+    b.addEventListener('click', () => {
+      if (g.dataset.var === 'accent') return setAccent(b.dataset.v);
+      vars[g.dataset.var] = b.dataset.v; syncVars(true);
+    })));
   // Filled sliders need each value as a fraction (--v). Values also move
   // without input events (LFOs, MIDI, presets), so a frame loop keeps the
   // visible ones current while a filled variant is on.
@@ -13827,7 +13881,7 @@ updateIntervalLabelContrast();
 
   const figOf = s => {
     const k = SKINS.find(x => x.id === s.id);
-    if (k && k.fig) return k.fig[s.mode];
+    if (k && k.fig) return vars.accent ? [k.fig[s.mode][0], vars.accent] : k.fig[s.mode];
     if (RETIRED[s.id]) return RETIRED[s.id][s.mode];
     return [ORIGINAL_BG, (UI_THEMES[uiTheme] || UI_THEMES[0]).accent];
   };
