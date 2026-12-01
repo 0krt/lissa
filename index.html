@@ -2144,6 +2144,58 @@ header h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; 
 }
 .skin-dock .sk-l { align-self: center; color: var(--muted); font-size: 10px; letter-spacing: 0.08em; padding: 0 2px 0 4px; }
 
+
+/* Subsection boxes (X axis, LFO panels, mapping rows), switched on their own. */
+:root[data-skin][data-sub] :is(.mod-group, .lfo-panel, .map-row) { box-shadow: none; }
+:root[data-skin][data-sub="hairline"] :is(.mod-group, .lfo-panel, .map-row) { background: transparent; border: 1px solid var(--muted); border-radius: 0; }
+:root[data-skin][data-sub="inset"] :is(.mod-group, .lfo-panel, .map-row) {
+  background: var(--bg); border: 0; border-radius: 8px;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(0,0,0,0.25);
+}
+:root[data-skin][data-mode="light"][data-sub="inset"] :is(.mod-group, .lfo-panel, .map-row) { box-shadow: inset 0 2px 4px rgba(0,0,0,0.14), inset 0 0 0 1px rgba(0,0,0,0.06); }
+:root[data-skin][data-sub="band"] :is(.mod-group, .lfo-panel, .map-row) { background: var(--wash); border: 0; border-top: 3px solid var(--accent); border-radius: 0 0 4px 4px; }
+:root[data-skin][data-sub="band"] :is(.mod-group, .lfo-panel) > :first-child,
+:root[data-skin][data-sub="band"] :is(.mod-group, .lfo-panel) > :first-child :is(.vel-label, .mod-group-label, .lfo-num) { color: var(--accent); }
+:root[data-skin][data-sub="brackets"] :is(.mod-group, .lfo-panel, .map-row) {
+  --bk: 10px; --bw: 1.5px; border: 0; border-radius: 0;
+  background:
+    linear-gradient(var(--accent2), var(--accent2)) top left / var(--bk) var(--bw) no-repeat,
+    linear-gradient(var(--accent2), var(--accent2)) top left / var(--bw) var(--bk) no-repeat,
+    linear-gradient(var(--accent2), var(--accent2)) top right / var(--bk) var(--bw) no-repeat,
+    linear-gradient(var(--accent2), var(--accent2)) top right / var(--bw) var(--bk) no-repeat,
+    linear-gradient(var(--accent2), var(--accent2)) bottom left / var(--bk) var(--bw) no-repeat,
+    linear-gradient(var(--accent2), var(--accent2)) bottom left / var(--bw) var(--bk) no-repeat,
+    linear-gradient(var(--accent2), var(--accent2)) bottom right / var(--bk) var(--bw) no-repeat,
+    linear-gradient(var(--accent2), var(--accent2)) bottom right / var(--bw) var(--bk) no-repeat;
+}
+:root[data-skin][data-sub="none"] :is(.mod-group, .lfo-panel, .map-row) { background: transparent; border: 0; border-radius: 0; padding-left: 0; padding-right: 0; }
+
+/* Bar thickness: --bar-h is set from the picker's slider. */
+:root[data-skin][data-bar] { --track-h: var(--bar-h); }
+:root[data-skin][data-bar][data-slider="fill"] input[type=range],
+:root[data-skin][data-bar][data-slider="fader"] input[type=range] { height: var(--bar-h) !important; border-radius: calc(var(--bar-h) / 2); }
+:root[data-skin][data-bar][data-slider="fill"] input[type=range]::-webkit-slider-thumb { height: var(--bar-h); }
+:root[data-skin][data-bar][data-slider="fill"] input[type=range]::-moz-range-thumb { height: var(--bar-h); }
+:root[data-skin][data-bar]:not([data-slider="fill"]) input[type=range]::-webkit-slider-thumb { width: max(var(--thumb-w), calc(var(--bar-h) + 8px)); height: max(var(--thumb-h), calc(var(--bar-h) + 8px)); }
+:root[data-skin][data-bar]:not([data-slider="fill"]) input[type=range]::-moz-range-thumb { width: max(var(--thumb-w), calc(var(--bar-h) + 8px)); height: max(var(--thumb-h), calc(var(--bar-h) + 8px)); }
+@media (pointer: coarse) {
+  :root[data-skin][data-bar][data-slider="fill"] input[type=range],
+  :root[data-skin][data-bar][data-slider="fader"] input[type=range] { height: max(30px, var(--bar-h)) !important; background-size: 100% var(--bar-h) !important; }
+}
+
+/* Round caps (thin and fader sliders): filled or empty, with or without an
+   outer border ring. */
+:root[data-skin]:not([data-slider="fill"])[data-cap="filled"] input[type=range]::-webkit-slider-thumb { background: var(--accent); border: 0; }
+:root[data-skin]:not([data-slider="fill"])[data-cap="empty"] input[type=range]::-webkit-slider-thumb { background: var(--card); border: 2px solid var(--accent); }
+:root[data-skin]:not([data-slider="fill"])[data-edge="border"] input[type=range]::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--text); }
+:root[data-skin]:not([data-slider="fill"])[data-edge="none"] input[type=range]::-webkit-slider-thumb { box-shadow: none; }
+:root[data-skin]:not([data-slider="fill"])[data-cap="filled"] input[type=range]::-moz-range-thumb { background: var(--accent); border: 0; }
+:root[data-skin]:not([data-slider="fill"])[data-cap="empty"] input[type=range]::-moz-range-thumb { background: var(--card); border: 2px solid var(--accent); }
+:root[data-skin]:not([data-slider="fill"])[data-edge="border"] input[type=range]::-moz-range-thumb { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--text); }
+:root[data-skin]:not([data-slider="fill"])[data-edge="none"] input[type=range]::-moz-range-thumb { box-shadow: none; }
+.skin-dock .sk-bar { width: 90px; margin: 0 4px; }
+.skin-dock .sk-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; flex-basis: 100%; }
+
 /* The picker that /mockups opens. It wears the current skin too. */
 .skin-dock {
   position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 60;
@@ -13679,17 +13731,40 @@ updateIntervalLabelContrast();
     <button type="button" data-mode="dark">dark</button><button type="button" data-mode="light">light</button>
   </div>
   <span class="sk-sep" aria-hidden="true"></span>
+  <div class="sk-row">
   <div class="sk-g"><span class="sk-l">box</span>
   <div class="sk-g sk-var" role="group" aria-label="Box style" data-var="box">
     <button type="button" data-v="">card</button><button type="button" data-v="hairline">hairline</button><button type="button" data-v="inset">inset</button><button type="button" data-v="band">band</button><button type="button" data-v="brackets">brackets</button>
   </div></div>
   <span class="sk-sep" aria-hidden="true"></span>
+  <div class="sk-g"><span class="sk-l">sub-box</span>
+  <div class="sk-g sk-var" role="group" aria-label="Subsection box style" data-var="sub">
+    <button type="button" data-v="">wash</button><button type="button" data-v="hairline">hairline</button><button type="button" data-v="inset">inset</button><button type="button" data-v="band">band</button><button type="button" data-v="brackets">brackets</button><button type="button" data-v="none">none</button>
+  </div></div>
+  </div>
+  <div class="sk-row">
   <div class="sk-g"><span class="sk-l">slider</span>
   <div class="sk-g sk-var" role="group" aria-label="Slider style" data-var="slider">
     <button type="button" data-v="">thin</button><button type="button" data-v="fill">fill</button><button type="button" data-v="fader">fader</button>
   </div></div>
   <span class="sk-sep" aria-hidden="true"></span>
+  <div class="sk-g"><span class="sk-l">bar</span>
+    <input type="range" class="sk-bar" id="skin-bar" min="1" max="24" step="1" value="6" aria-label="Bar thickness in pixels">
+    <span class="sk-l" id="skin-bar-v">auto</span>
+    <div class="sk-g sk-var" role="group" aria-label="Bar thickness" data-var="bar"><button type="button" data-v="">auto</button></div>
+  </div>
+  <span class="sk-sep" aria-hidden="true"></span>
+  <div class="sk-g"><span class="sk-l">cap</span>
+  <div class="sk-g sk-var" role="group" aria-label="Round cap fill" data-var="cap">
+    <button type="button" data-v="">auto</button><button type="button" data-v="filled">filled</button><button type="button" data-v="empty">empty</button>
+  </div>
+  <span class="sk-l">edge</span>
+  <div class="sk-g sk-var" role="group" aria-label="Round cap border" data-var="edge">
+    <button type="button" data-v="">auto</button><button type="button" data-v="border">bordered</button><button type="button" data-v="none">no border</button>
+  </div></div>
+  <span class="sk-sep" aria-hidden="true"></span>
   <button type="button" id="skin-close" aria-label="Close the skin picker">✕</button>
+  </div>
 </div>
 <script>
 // The layout and every control stay as they are; a skin only re-shapes and
@@ -13711,11 +13786,16 @@ updateIntervalLabelContrast();
   const pick = document.getElementById('skin-pick');
   const modeBtns = [...document.querySelectorAll('#skin-mode button')];
   let cur = { id: '', mode: 'dark' };
-  const vars = { box: '', slider: '' };
+  const vars = { box: '', sub: '', slider: '', bar: '', cap: '', edge: '' };
+  const barIn = document.getElementById('skin-bar'), barV = document.getElementById('skin-bar-v');
   const varGroups = [...document.querySelectorAll('#skin-dock .sk-var')];
   function syncVars(save) {
     const root = document.documentElement;
     Object.entries(vars).forEach(([k, v]) => { if (v) root.dataset[k] = v; else delete root.dataset[k]; });
+    if (vars.bar) { root.style.setProperty('--bar-h', vars.bar + 'px'); barIn.value = vars.bar; }
+    else root.style.removeProperty('--bar-h');
+    barV.textContent = vars.bar ? vars.bar + 'px' : '';
+    barIn.disabled = !cur.id;
     varGroups.forEach(g => g.querySelectorAll('button').forEach(b => {
       b.setAttribute('aria-pressed', String(!!cur.id && b.dataset.v === vars[g.dataset.var]));
       b.disabled = !cur.id;
@@ -13723,6 +13803,7 @@ updateIntervalLabelContrast();
     if (save) { try { localStorage.setItem(KEY, JSON.stringify({ ...cur, ...vars })); } catch (e) {} }
     trackFill();
   }
+  barIn.addEventListener('input', () => { vars.bar = barIn.value; syncVars(true); });
   varGroups.forEach(g => g.querySelectorAll('button').forEach(b =>
     b.addEventListener('click', () => { vars[g.dataset.var] = b.dataset.v; syncVars(true); })));
   // Filled sliders need each value as a fraction (--v). Values also move
@@ -13793,7 +13874,7 @@ updateIntervalLabelContrast();
 
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-  if (saved) { vars.box = saved.box || ''; vars.slider = saved.slider || ''; }
+  if (saved) Object.keys(vars).forEach(k => { vars[k] = saved[k] || ''; });
   if (saved && RETIRED[saved.id]) { cur = { id: saved.id, mode: saved.mode === 'light' ? 'light' : 'dark' }; applySkin('', 'dark', true); }
   else if (saved && SKINS.some(s => s.id === saved.id)) applySkin(saved.id, saved.mode, false);
   else applySkin('', 'dark', false);
