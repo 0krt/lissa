@@ -34,8 +34,9 @@ console and tiles, each dark or light, plus the original. Layout and
 controls stay the same; only the shapes and colours of the elements change. A
 figure still drawn in the previous skin's colours follows; colours you picked
 yourself stay. While a skin is on, the picker also switches the box style
-(card, hairline, inset, band, brackets) and the slider style (thin, fill,
-fader). The choice is kept per browser.
+(card, hairline, inset, band, brackets), the subsection box style (wash,
+hairline, inset, band, brackets, none), the slider style (thin, fill, fader),
+the bar thickness, and the round cap (filled or empty, bordered or not). The choice is kept per browser.
 
 ## Interface colour
 
