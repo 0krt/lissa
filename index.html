@@ -214,8 +214,8 @@
   .vis-off { display: none !important; }
   .tab-panel:focus { outline: none; }
   /* ── Parameter search ( / ) ───────────────────────────────────────────── */
+  .mode-toggle { margin-left: auto; }
   .search-toggle {
-    margin-left: auto;
     background: none; border: 1px solid var(--border); border-radius: var(--radius);
     color: var(--label); font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em;
     padding: 4px 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
@@ -589,6 +589,7 @@
     pointer-events: auto;
   }
   .scope-dock[hidden] { display: none; }
+  body.scope-pinned .canvas-area { padding-top: 88px !important; }
   .scope-dock canvas { display: block; width: 100%; height: 100%; border-radius: 2px; }
   .scope-dock .dk-x { position: absolute; top: 2px; right: 4px; background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 11px; opacity: 0; }
   .scope-dock:hover .dk-x, .scope-dock .dk-x:focus-visible { opacity: 1; }
@@ -1959,8 +1960,6 @@ input[type=range] { margin: 0; }
    Click the title to cycle Lime → Tangerine → Orchid (cycleUiTheme). A theme
    only changes the main highlight; everything tinted from it is derived here,
    so it follows. All three read at 7:1 or more on every surface. */
-:root[data-ui-theme="tangerine"] { --accent: #ff9d45; }
-:root[data-ui-theme="orchid"] { --accent: #e993ff; }
 :root {
   --accent-hi: color-mix(in srgb, var(--accent) 75%, white);
   --a1-soft: color-mix(in srgb, var(--accent) 7%, transparent); --a1-mid: color-mix(in srgb, var(--accent) 12%, transparent);
@@ -1974,11 +1973,27 @@ input[type=range] { margin: 0; }
 header h1 { cursor: pointer; user-select: none; }
 header h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
 
-/* ── Mockup skins (type "/mockups" into the search) ────────────────────────
-   Same layout and controls; only the shapes and colours of the elements
-   change. Three skins (rail, console, tiles), each dark or light, set by
-   data-skin and data-mode on <html>. Without data-skin nothing here applies. */
-:root[data-skin][data-mode="light"] {
+/* ── Look: outlined tiles, dark or light ──────────────────────────────────
+   Outlined square-cornered modules, subsection titles in a solid strip of the
+   highlight, and thick fill bars for the sliders. Dark by default; the ☾/☀
+   button in the header sets data-mode="light" on <html>. The highlight is
+   Teal unless the title has been clicked to Tangerine or Orchid. */
+:root {
+  --bg: #07080a; --panel: #07080a; --card: #0b0d10; --popover: #0e1115;
+  --text: #d0d8e2; --label: #a9b3bf; --muted: #808b99; --border: #1c2128; --card-border: #2a3038;
+  --control-border: #3d4652; --track: #232a33; --accent: #3e8a77; --accent2: #5aa6f0; --on-accent: #f4f4f2; --focus: #ffffff;
+  --danger: #ef6a80; --head-text: var(--accent);
+  --card-radius: 10px; --radius: 8px; --btn-radius: 8px; --ctl-radius: 8px; --pill-radius: 8px;
+  --bar-h: 14px; --track-h: var(--bar-h); --track-radius: 2px;
+  --fill: color-mix(in srgb, var(--accent) 50%, var(--bg));
+  --mode-bg: #07080a;
+}
+:root[data-ui-theme="tangerine"] { --accent: #ff9d45; --on-accent: #0b0b0d; }
+:root[data-ui-theme="orchid"] { --accent: #e993ff; --on-accent: #0b0b0d; }
+:root[data-mode="light"] {
+  --bg: #e7ebef; --panel: #eef1f4; --card: #ffffff; --popover: #ffffff;
+  --text: #1b2129; --label: #38424d; --muted: #5a6470; --border: #d8dee5; --card-border: #cdd4dc;
+  --control-border: #97a1ad; --track: #d3d9e0; --accent: #2f7564; --accent2: #1d6bbd; --focus: #000000;
   --accent-hi: color-mix(in srgb, var(--accent) 78%, black);
   --accent2-text: color-mix(in srgb, var(--accent2) 80%, black);
   --wash: color-mix(in srgb, var(--text) 5%, transparent);
@@ -1986,248 +2001,66 @@ header h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; 
   --scrim: rgba(40,40,40,0.25);
   --card-shadow: none; --pop-shadow: 0 14px 40px rgba(0,0,0,0.18);
   --danger: #c4283f; --warn: #a2620a;
+  --fill: color-mix(in srgb, var(--accent) 50%, var(--card));
+  --mode-bg: #f6f8fa;
 }
-:root[data-skin] input[type=range] { background: var(--track); }
-:root[data-skin] .wave-btn.active, :root[data-skin] .wave-btn.active:hover, :root[data-skin] .btn-primary,
-:root[data-skin] .ad-btn[aria-pressed="true"], :root[data-skin] .lane-btn[aria-pressed="true"],
-:root[data-skin] .dk-tg.on, :root[data-skin] .view-tg.active { color: var(--on-accent); }
-:root[data-skin] .wave-btn:not(.active):hover { background: var(--hover-wash); }
-:root[data-skin] .checkbox-row input[type=checkbox] { accent-color: var(--accent); }
-@media (pointer: coarse) {
-  :root[data-skin] input[type=range] { background: linear-gradient(var(--track), var(--track)) center / 100% var(--track-h) no-repeat; }
-}
+:root[data-mode="light"][data-ui-theme="tangerine"] { --accent: #b45a0c; --on-accent: #ffffff; }
+:root[data-mode="light"][data-ui-theme="orchid"] { --accent: #93349f; --on-accent: #ffffff; }
 
-/* Rail: monochrome, everything a pill, heavy round caps on thick grooves. */
-:root[data-skin="rail"] {
-  --bg: #121214; --panel: #17171a; --card: #1f1f23; --popover: #1f1f23;
-  --text: #ececea; --label: #b8b8bd; --muted: #8f8f96; --border: #2c2c31; --card-border: transparent;
-  --control-border: #6c6c74; --track: #3a3a41; --accent: #ececea; --accent2: #a4a4ac; --on-accent: #141414; --focus: #ffffff;
-  --card-radius: 22px; --radius: 999px; --btn-radius: 999px; --ctl-radius: 999px; --pill-radius: 999px;
-  --track-h: 10px; --track-radius: 5px;
-  --thumb-w: 20px; --thumb-h: 20px; --thumb-radius: 50%; --thumb-ring: transparent; --thumb-shadow: none;
-}
-:root[data-skin="rail"][data-mode="light"] {
-  --bg: #cfcfcc; --panel: #dcdcd9; --card: #e7e7e4; --popover: #e7e7e4;
-  --text: #141414; --label: #363635; --muted: #5d5d5b; --border: #c4c4c1;
-  --control-border: #868683; --track: #c6c6c3; --accent: #141414; --accent2: #4a4a47; --on-accent: #eeeeeb; --focus: #000000;
-}
-:root[data-skin="rail"] input[type=range] { border: 0; }
-:root[data-skin="rail"] .wave-toggle { border-radius: 999px; padding: 3px; }
-:root[data-skin="rail"] .section-label { letter-spacing: 0.18em; }
-:root[data-skin="rail"] .tab-btn[aria-selected="true"] { color: var(--text); border-bottom-color: var(--text); }
-:root[data-skin="rail"] .sidebar { padding-top: 6px; }
+.wave-btn.active, .wave-btn.active:hover, .btn-primary, .ad-btn[aria-pressed="true"],
+.lane-btn[aria-pressed="true"], .dk-tg.on, .view-tg.active { color: var(--on-accent); }
+.wave-btn:not(.active):hover { background: var(--hover-wash); }
+.checkbox-row input[type=checkbox] { accent-color: var(--accent); }
+header h1 { color: var(--accent2); }
+.tab-btn[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 
-/* Console: outlined. Hairline ink borders on cards and controls, inverted
-   blocks for what is on, thin grooves with a small solid cap. */
-:root[data-skin="console"] {
-  --bg: #121214; --panel: #17171a; --card: #1f1f23; --popover: #1f1f23;
-  --text: #ececea; --label: #b8b8bd; --muted: #8f8f96; --border: #2c2c31; --card-border: #ececea;
-  --control-border: #6c6c74; --track: #3a3a41; --accent: #ececea; --accent2: #a4a4ac; --on-accent: #141414; --focus: #ffffff;
-  --card-radius: 22px; --radius: 999px; --btn-radius: 999px; --ctl-radius: 999px; --pill-radius: 999px;
-  --track-h: 2px; --track-radius: 1px;
-  --thumb-w: 14px; --thumb-h: 14px; --thumb-radius: 50%; --thumb-ring: var(--card); --thumb-shadow: 0 0 0 3px var(--card);
-}
-:root[data-skin="console"][data-mode="light"] {
-  --bg: #cfcfcc; --panel: #dcdcd9; --card: #e7e7e4; --popover: #e7e7e4;
-  --text: #141414; --label: #363635; --muted: #5d5d5b; --border: #c4c4c1; --card-border: #141414;
-  --control-border: #868683; --track: #c6c6c3; --accent: #141414; --accent2: #4a4a47; --on-accent: #eeeeeb; --focus: #000000;
-}
-:root[data-skin="console"] .section { border-width: 1.25px; border-style: solid; }
-:root[data-skin="console"] input[type=range] { border: 0; }
-:root[data-skin="console"] .wave-toggle { background: transparent; border: 1.25px solid var(--card-border); border-radius: 999px; padding: 3px; }
-:root[data-skin="console"] .preset-btn, :root[data-skin="console"] #xy-swap-btn { background: transparent; border: 1px solid var(--control-border) !important; }
-:root[data-skin="console"] .preset-btn { border-radius: 999px; }
-:root[data-skin="console"] .preset-btn.active, :root[data-skin="console"] .preset-btn.active:hover { background: var(--accent); border-color: var(--accent) !important; color: var(--on-accent); }
-:root[data-skin="console"] .header, :root[data-skin="console"] header { border-bottom: 1.25px solid var(--card-border); }
-:root[data-skin="console"] .section-label, :root[data-skin="console"] .tab-btn { letter-spacing: 0.06em; font-weight: 700; }
-:root[data-skin="console"] .tab-btn[aria-selected="true"] { color: var(--text); border-bottom-color: var(--text); }
-:root[data-skin="console"] .checkbox-row input[type=checkbox] {
-  appearance: none; -webkit-appearance: none; width: 30px; height: 17px; border-radius: 9px; flex: none;
-  border: 1.25px solid var(--text); background: transparent; position: relative; cursor: pointer; margin-top: -1px;
-}
-:root[data-skin="console"] .checkbox-row input[type=checkbox]::after {
-  content: ''; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%;
-  border: 1.25px solid var(--text); box-sizing: border-box; transition: left 0.12s;
-}
-:root[data-skin="console"] .checkbox-row input[type=checkbox]:checked { background: var(--text); }
-:root[data-skin="console"] .checkbox-row input[type=checkbox]:checked::after { left: 15px; background: var(--card); border-color: var(--card); }
+/* Boxes: outlined cards. */
+.section { border-width: 1.5px; border-style: solid; }
+.wave-toggle { background: transparent; border: 0; gap: 6px; }
+.wave-btn, .preset-btn, #xy-swap-btn { border: 1.5px solid var(--card-border) !important; background: var(--card); }
+.wave-btn.active, .preset-btn.active { background: transparent; color: var(--accent); border-color: var(--accent) !important; }
+.wave-btn.active:hover, .preset-btn.active:hover { background: var(--a1-soft); color: var(--accent); }
 
-/* Tiles: every control an outlined square module; hollow ring caps; green for
-   what is on, blue for structure. */
-:root[data-skin="tiles"] {
-  --bg: #07080a; --panel: #07080a; --card: #0b0d10; --popover: #0e1115;
-  --text: #d0d8e2; --label: #a9b3bf; --muted: #808b99; --border: #1c2128; --card-border: #2a3038;
-  --control-border: #3d4652; --track: #232a33; --accent: #4fdf8e; --accent2: #5aa6f0; --on-accent: #07080a; --focus: #ffffff;
-  --danger: #ef6a80;
-  --card-radius: 10px; --radius: 8px; --btn-radius: 8px; --ctl-radius: 8px; --pill-radius: 8px;
-  --track-h: 4px; --track-radius: 2px;
-  --thumb-w: 16px; --thumb-h: 16px; --thumb-radius: 50%; --thumb-ring: var(--accent); --thumb-shadow: none;
-}
-:root[data-skin="tiles"][data-mode="light"] {
-  --bg: #e7ebef; --panel: #eef1f4; --card: #ffffff; --popover: #ffffff;
-  --text: #1b2129; --label: #38424d; --muted: #5a6470; --border: #d8dee5; --card-border: #cdd4dc;
-  --control-border: #97a1ad; --track: #d3d9e0; --accent: #0e8546; --accent2: #1d6bbd; --on-accent: #ffffff; --focus: #000000;
-}
-:root[data-skin="tiles"] .section { border-width: 1.5px; border-style: solid; }
-:root[data-skin="tiles"] input[type=range] { border: 0; }
-:root[data-skin="tiles"] input[type=range]::-webkit-slider-thumb { background: var(--card); border: 2px solid var(--accent); }
-:root[data-skin="tiles"] input[type=range]::-moz-range-thumb { background: var(--card); border: 2px solid var(--accent); }
-:root[data-skin="tiles"] .wave-toggle { background: transparent; border: 0; gap: 6px; }
-:root[data-skin="tiles"] .wave-btn, :root[data-skin="tiles"] .preset-btn, :root[data-skin="tiles"] #xy-swap-btn {
-  border: 1.5px solid var(--card-border) !important; background: var(--card);
-}
-:root[data-skin="tiles"] .wave-btn.active, :root[data-skin="tiles"] .preset-btn.active {
-  background: transparent; color: var(--accent); border-color: var(--accent) !important;
-}
-:root[data-skin="tiles"] .wave-btn.active:hover, :root[data-skin="tiles"] .preset-btn.active:hover { background: var(--a1-soft); color: var(--accent); }
-:root[data-skin="tiles"] header h1 { color: var(--accent2); }
-:root[data-skin="tiles"] .tab-btn[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+/* Subsections: the title sits in a solid strip of the highlight. */
+:is(.mod-group, .lfo-panel) { background: var(--wash); border: 0; border-radius: 4px; overflow: hidden; box-shadow: none; }
+.map-row { background: var(--wash); border: 0; border-top: 3px solid var(--accent); border-radius: 0 0 4px 4px; box-shadow: none; }
+.mod-group > :first-child { margin: -7px -8px 7px; padding: 5px 8px; background: var(--accent); }
+.lfo-panel > :first-child { margin: -8px -10px 8px; padding: 5px 10px; background: var(--accent); }
+.subsection-label { background: var(--accent); padding: 5px 8px; border-bottom: 0; border-radius: 2px; }
+:is(.mod-group > :first-child, .lfo-panel > :first-child, .subsection-label),
+:is(.mod-group, .lfo-panel) > :first-child :is(.vel-label, .mod-group-label, .lfo-num, label, span) { color: var(--on-accent) !important; }
+:is(.mod-group, .lfo-panel) > :first-child :is(button, .pin-btn, .lock-btn) { color: var(--on-accent) !important; border-color: color-mix(in srgb, var(--on-accent) 55%, transparent) !important; }
 
-
-/* Box and slider variants, switched from the /mockups picker. They only take
-   effect while a skin is on (data-skin), never on the original. */
-:root[data-skin][data-box="hairline"] .section {
-  background: transparent; border: 1px solid var(--muted); border-radius: 0; box-shadow: none;
+/* Sliders: a thick bar filled to the value in a half-strength highlight, with
+   a thin line for the handle. --lo / --hi (0..1) are kept current by the
+   script at the end of the page: 0 → value for most parameters, centre →
+   value for the ones that rest in the middle (X ◂ ▸ Y, bias). */
+input[type=range] {
+  height: var(--bar-h) !important; border: 0 !important; border-radius: 2px;
+  background: linear-gradient(to right, var(--track) calc(var(--lo, 0) * 100%), var(--fill) 0 calc(var(--hi, 0) * 100%), var(--track) 0) !important;
 }
-:root[data-skin][data-box="hairline"] .section > .section-label { border-radius: 0; }
-:root[data-skin][data-box="inset"] .section {
-  background: var(--bg); border: 0; border-radius: 12px;
-  box-shadow: inset 0 2px 6px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(0,0,0,0.25);
+input[type=range]::-webkit-slider-thumb {
+  width: 3px; height: var(--bar-h); border-radius: 0; border: 0; background: var(--text); box-shadow: none; transform: none;
 }
-:root[data-skin][data-mode="light"][data-box="inset"] .section { box-shadow: inset 0 2px 5px rgba(0,0,0,0.14), inset 0 0 0 1px rgba(0,0,0,0.06); }
-:root[data-skin][data-box="band"] .section { overflow: hidden; }
-:root[data-skin][data-box="band"] .section > .section-label,
-:root[data-skin][data-box="band"] .section > .section-label:hover { background: var(--accent); color: var(--on-accent); border-bottom-color: transparent; }
-:root[data-skin][data-box="band"] .section > .section-label * { color: inherit; border-color: currentColor; }
-:root[data-skin][data-box="band"] .section > .sec-help,
-:root[data-skin][data-box="band"] .section > .sec-help:hover,
-:root[data-skin][data-box="band"] .section > .sec-help * { color: var(--on-accent) !important; border-color: var(--on-accent) !important; background: transparent; }
-:root[data-skin][data-box="brackets"] .section {
-  --bk: 16px; --bw: 2px; border: 0; border-radius: 0; box-shadow: none;
-  background:
-    linear-gradient(var(--accent), var(--accent)) top left / var(--bk) var(--bw) no-repeat,
-    linear-gradient(var(--accent), var(--accent)) top left / var(--bw) var(--bk) no-repeat,
-    linear-gradient(var(--accent), var(--accent)) top right / var(--bk) var(--bw) no-repeat,
-    linear-gradient(var(--accent), var(--accent)) top right / var(--bw) var(--bk) no-repeat,
-    linear-gradient(var(--accent), var(--accent)) bottom left / var(--bk) var(--bw) no-repeat,
-    linear-gradient(var(--accent), var(--accent)) bottom left / var(--bw) var(--bk) no-repeat,
-    linear-gradient(var(--accent), var(--accent)) bottom right / var(--bk) var(--bw) no-repeat,
-    linear-gradient(var(--accent), var(--accent)) bottom right / var(--bw) var(--bk) no-repeat;
-}
-:root[data-skin][data-box="brackets"] .section > .section-label { background: transparent; border-bottom-color: transparent; }
-
-/* Sliders: --v (0..1) is kept up to date by the picker's script while a
-   variant is on, so the fill tracks the value even when an LFO moves it. */
-:root[data-skin][data-slider="fill"] input[type=range] {
-  height: 18px !important; border: 0 !important; border-radius: 3px;
-  background: linear-gradient(to right, var(--accent) calc(var(--v, 0) * 100%), var(--track) 0) !important;
-}
-:root[data-skin][data-slider="fill"] input[type=range]::-webkit-slider-thumb {
-  width: 3px; height: 18px; border-radius: 0; border: 0; background: var(--text); box-shadow: none; transform: none;
-}
-:root[data-skin][data-slider="fill"] input[type=range]::-moz-range-thumb {
-  width: 3px; height: 18px; border-radius: 0; border: 0; background: var(--text); box-shadow: none;
-}
-:root[data-skin][data-slider="fader"] input[type=range] {
-  height: 6px !important; border: 0 !important; border-radius: 3px;
-  background: linear-gradient(to right, var(--accent) calc(var(--v, 0) * 100%), var(--track) 0) !important;
-}
-:root[data-skin][data-slider="fader"] input[type=range]::-webkit-slider-thumb {
-  width: 18px; height: 18px; border-radius: 50%; border: 0; background: var(--text); box-shadow: 0 0 0 3px var(--card);
-}
-:root[data-skin][data-slider="fader"] input[type=range]::-moz-range-thumb {
-  width: 18px; height: 18px; border-radius: 50%; border: 0; background: var(--text); box-shadow: 0 0 0 3px var(--card);
+input[type=range]::-webkit-slider-thumb:hover { box-shadow: none; transform: none; }
+input[type=range]::-moz-range-thumb {
+  width: 3px; height: var(--bar-h); border-radius: 0; border: 0; background: var(--text); box-shadow: none;
 }
 @media (pointer: coarse) {
-  :root[data-skin][data-slider="fill"] input[type=range] { background: linear-gradient(to right, var(--accent) calc(var(--v, 0) * 100%), var(--track) 0) center / 100% 18px no-repeat !important; height: 30px !important; }
-  :root[data-skin][data-slider="fader"] input[type=range] { background: linear-gradient(to right, var(--accent) calc(var(--v, 0) * 100%), var(--track) 0) center / 100% 6px no-repeat !important; height: 30px !important; }
-}
-.skin-dock .sk-l { align-self: center; color: var(--muted); font-size: 10px; letter-spacing: 0.08em; padding: 0 2px 0 4px; }
-
-
-/* Subsection boxes (X axis, LFO panels, mapping rows), switched on their own. */
-:root[data-skin][data-sub] :is(.mod-group, .lfo-panel, .map-row) { box-shadow: none; }
-:root[data-skin][data-sub="hairline"] :is(.mod-group, .lfo-panel, .map-row) { background: transparent; border: 1px solid var(--muted); border-radius: 0; }
-:root[data-skin][data-sub="inset"] :is(.mod-group, .lfo-panel, .map-row) {
-  background: var(--bg); border: 0; border-radius: 8px;
-  box-shadow: inset 0 2px 5px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(0,0,0,0.25);
-}
-:root[data-skin][data-mode="light"][data-sub="inset"] :is(.mod-group, .lfo-panel, .map-row) { box-shadow: inset 0 2px 4px rgba(0,0,0,0.14), inset 0 0 0 1px rgba(0,0,0,0.06); }
-/* Band: the subsection's title sits in a solid strip of the highlight, the
-   way a section's title does with the band box. */
-:root[data-skin][data-sub="band"] :is(.mod-group, .lfo-panel) { background: var(--wash); border: 0; border-radius: 4px; overflow: hidden; }
-:root[data-skin][data-sub="band"] .map-row { background: var(--wash); border: 0; border-top: 3px solid var(--accent); border-radius: 0 0 4px 4px; }
-:root[data-skin][data-sub="band"] .mod-group > :first-child { margin: -7px -8px 7px; padding: 5px 8px; background: var(--accent); }
-:root[data-skin][data-sub="band"] .lfo-panel > :first-child { margin: -8px -10px 8px; padding: 5px 10px; background: var(--accent); }
-:root[data-skin][data-sub="band"] .subsection-label { background: var(--accent); padding: 5px 8px; border-bottom: 0; border-radius: 2px; }
-:root[data-skin][data-sub="band"] :is(.mod-group > :first-child, .lfo-panel > :first-child, .subsection-label),
-:root[data-skin][data-sub="band"] :is(.mod-group, .lfo-panel) > :first-child :is(.vel-label, .mod-group-label, .lfo-num, label, span) { color: var(--on-accent) !important; }
-:root[data-skin][data-sub="band"] :is(.mod-group, .lfo-panel) > :first-child :is(button, .pin-btn, .lock-btn) { color: var(--on-accent) !important; border-color: color-mix(in srgb, var(--on-accent) 55%, transparent) !important; }
-:root[data-skin][data-sub="brackets"] :is(.mod-group, .lfo-panel, .map-row) {
-  --bk: 10px; --bw: 1.5px; border: 0; border-radius: 0;
-  background:
-    linear-gradient(var(--accent2), var(--accent2)) top left / var(--bk) var(--bw) no-repeat,
-    linear-gradient(var(--accent2), var(--accent2)) top left / var(--bw) var(--bk) no-repeat,
-    linear-gradient(var(--accent2), var(--accent2)) top right / var(--bk) var(--bw) no-repeat,
-    linear-gradient(var(--accent2), var(--accent2)) top right / var(--bw) var(--bk) no-repeat,
-    linear-gradient(var(--accent2), var(--accent2)) bottom left / var(--bk) var(--bw) no-repeat,
-    linear-gradient(var(--accent2), var(--accent2)) bottom left / var(--bw) var(--bk) no-repeat,
-    linear-gradient(var(--accent2), var(--accent2)) bottom right / var(--bk) var(--bw) no-repeat,
-    linear-gradient(var(--accent2), var(--accent2)) bottom right / var(--bw) var(--bk) no-repeat;
-}
-:root[data-skin][data-sub="none"] :is(.mod-group, .lfo-panel, .map-row) { background: transparent; border: 0; border-radius: 0; padding-left: 0; padding-right: 0; }
-
-/* Bar thickness: --bar-h is set from the picker's slider. */
-:root[data-skin][data-bar] { --track-h: var(--bar-h); }
-:root[data-skin][data-bar][data-slider="fill"] input[type=range],
-:root[data-skin][data-bar][data-slider="fader"] input[type=range] { height: var(--bar-h) !important; border-radius: calc(var(--bar-h) / 2); }
-:root[data-skin][data-bar][data-slider="fill"] input[type=range]::-webkit-slider-thumb { height: var(--bar-h); }
-:root[data-skin][data-bar][data-slider="fill"] input[type=range]::-moz-range-thumb { height: var(--bar-h); }
-:root[data-skin][data-bar]:not([data-slider="fill"]) input[type=range]::-webkit-slider-thumb { width: max(var(--thumb-w), calc(var(--bar-h) + 8px)); height: max(var(--thumb-h), calc(var(--bar-h) + 8px)); }
-:root[data-skin][data-bar]:not([data-slider="fill"]) input[type=range]::-moz-range-thumb { width: max(var(--thumb-w), calc(var(--bar-h) + 8px)); height: max(var(--thumb-h), calc(var(--bar-h) + 8px)); }
-@media (pointer: coarse) {
-  :root[data-skin][data-bar][data-slider="fill"] input[type=range],
-  :root[data-skin][data-bar][data-slider="fader"] input[type=range] { height: max(30px, var(--bar-h)) !important; background-size: 100% var(--bar-h) !important; }
+  input[type=range] {
+    height: max(30px, var(--bar-h)) !important;
+    background: linear-gradient(to right, var(--track) calc(var(--lo, 0) * 100%), var(--fill) 0 calc(var(--hi, 0) * 100%), var(--track) 0) center / 100% var(--bar-h) no-repeat !important;
+  }
 }
 
-/* Round cap size, set from the picker apart from the bar thickness. */
-:root[data-skin][data-capsize]:not([data-slider="fill"]) input[type=range]::-webkit-slider-thumb { width: var(--cap-size) !important; height: var(--cap-size) !important; }
-:root[data-skin][data-capsize]:not([data-slider="fill"]) input[type=range]::-moz-range-thumb { width: var(--cap-size) !important; height: var(--cap-size) !important; }
-
-/* Round caps (thin and fader sliders): filled or empty, with or without an
-   outer border ring. */
-:root[data-skin]:not([data-slider="fill"])[data-cap="filled"] input[type=range]::-webkit-slider-thumb { background: var(--accent); border: 0; }
-:root[data-skin]:not([data-slider="fill"])[data-cap="empty"] input[type=range]::-webkit-slider-thumb { background: var(--card); border: 2px solid var(--accent); }
-:root[data-skin]:not([data-slider="fill"])[data-edge="border"] input[type=range]::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--text); }
-:root[data-skin]:not([data-slider="fill"])[data-edge="none"] input[type=range]::-webkit-slider-thumb { box-shadow: none; }
-:root[data-skin]:not([data-slider="fill"])[data-cap="filled"] input[type=range]::-moz-range-thumb { background: var(--accent); border: 0; }
-:root[data-skin]:not([data-slider="fill"])[data-cap="empty"] input[type=range]::-moz-range-thumb { background: var(--card); border: 2px solid var(--accent); }
-:root[data-skin]:not([data-slider="fill"])[data-edge="border"] input[type=range]::-moz-range-thumb { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--text); }
-:root[data-skin]:not([data-slider="fill"])[data-edge="none"] input[type=range]::-moz-range-thumb { box-shadow: none; }
-.skin-dock .sk-bar { width: 90px; margin: 0 4px; }
-.skin-dock .sk-col { width: 30px; height: 24px; padding: 0; margin: 0 4px; border: 1px solid var(--border); border-radius: 4px; background: none; cursor: pointer; }
-.skin-dock .sk-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; flex-basis: 100%; }
-
-/* The picker that /mockups opens. It wears the current skin too. */
-.skin-dock {
-  position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 60;
-  display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
-  max-width: calc(100vw - 16px); padding: 6px 8px; font-size: 11px;
-  background: var(--popover); border: 1px solid var(--control-border); border-radius: var(--card-radius);
-  box-shadow: var(--pop-shadow); color: var(--label);
+/* The dark / light switch beside the search. */
+.mode-toggle {
+  background: none; border: 1px solid var(--border); border-radius: var(--radius);
+  color: var(--label); font-size: 13px; line-height: 1; width: 28px; height: 26px; padding: 0; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
 }
-.skin-dock[hidden] { display: none; }
-.skin-dock .sk-t { color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; font-size: 10px; padding: 0 4px; }
-.skin-dock .sk-g { display: flex; gap: 3px; }
-.skin-dock .sk-sep { width: 1px; align-self: stretch; background: var(--border); }
-.skin-dock button {
-  font: inherit; color: var(--label); background: none; cursor: pointer; padding: 4px 9px; min-height: 26px;
-  border: 1px solid var(--border); border-radius: var(--btn-radius);
-}
-.skin-dock button:hover { color: var(--text); border-color: var(--control-border); }
-.skin-dock button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.skin-dock button:disabled { opacity: 0.4; cursor: default; }
-.skin-dock button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.mode-toggle:hover { color: var(--text); border-color: var(--muted); }
+.mode-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -2240,6 +2073,7 @@ header h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; 
           aria-label="Collapse or expand the controls sidebar" aria-expanded="true" aria-controls="sidebar-panel"><span aria-hidden="true">☰</span></button>
   <h1 id="app-title" role="button" tabindex="0" title="Click to change the interface colour" aria-label="lissa: change the interface colour">lissa</h1>
   <span>parametric figure generator</span>
+  <button class="mode-toggle" id="mode-toggle" type="button" title="Light mode" aria-label="Switch to light mode" aria-pressed="false"><span aria-hidden="true">☀</span></button>
   <button class="search-toggle" id="search-toggle" type="button" title="Find a parameter ( / )"
           aria-label="Find a parameter" aria-haspopup="dialog" aria-controls="param-search"><span aria-hidden="true">⌕</span> find <kbd>/</kbd></button>
   <button class="grid-toggle" id="grid-toggle" type="button" title="Show / hide preset grid"
@@ -2775,7 +2609,7 @@ header h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; 
         </div>
 
         <div class="subsection-label">Colour</div>
-        <div class="color-row"><label>Stroke</label><input type="color" id="stroke-color" value="#b9f04f"></div>
+        <div class="color-row"><label>Stroke</label><input type="color" id="stroke-color" value="#3e8a77"></div>
         <div class="param-row hsl-row">
           <div class="param-header"><label>Hue</label><span class="val" id="hsl-h-val">79</span></div>
           <input type="range" id="hsl-h" min="0" max="360" step="1" value="79">
@@ -2799,7 +2633,7 @@ header h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; 
             <input type="range" id="grad-angle" min="0" max="359" step="1" value="90">
           </div>
         </div>
-        <div class="color-row"><label>Background</label><input type="color" id="bg-color" value="#08080a"></div>
+        <div class="color-row"><label>Background</label><input type="color" id="bg-color" value="#07080a"></div>
 
         <div class="subsection-label">Stroke</div>
         <div class="param-row">
@@ -3510,7 +3344,7 @@ header h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; 
       <kbd>esc</kbd>
     </div>
     <div class="ps-results" id="ps-results" role="listbox" aria-label="Matching parameters"></div>
-    <div class="ps-foot">↑↓ choose · ↵ show in sidebar · ☆ pin to canvas · type <kbd>intro</kbd> + ↵ for the guided intro · <kbd>/mockups</kbd> for skins</div>
+    <div class="ps-foot">↑↓ choose · ↵ show in sidebar · ☆ pin to canvas · type <kbd>intro</kbd> + ↵ for the guided intro</div>
   </div>
 </div>
 
@@ -3529,8 +3363,8 @@ let params = {
   geometry: 0,    // 0 = lateral, 1 = rotary concurrent, 2 = rotary counter-current, 3 = rose, 4 = torus knot, 5 = waves
   morphX: 0,      // X wave position along SIN→TRI→SAW→SQR (0..3, whole = exact shape)
   morphY: 0,      // Y wave position along SIN→TRI→SAW→SQR (0..3, whole = exact shape)
-  strokeColor: '#b9f04f',
-  bgColor: '#08080a',
+  strokeColor: '#3e8a77',
+  bgColor: '#07080a',
   lineWidth: 1.5,
   resolution: 2000,
   fmAmount: 0,    // frequency modulation depth
@@ -5478,7 +5312,7 @@ function frameCurve(n, fn) {
 function frameDepthK(z) { return Math.max(0.3, Math.min(1.35, 1 - 0.45 * z)); }
 function frameColors() {
   const m = Math.round(params.frameColorMode || 0);
-  if (m === 1) { const c = params.strokeColor || '#b9f04f'; return { x: c, y: c, z: c, grid: c }; }
+  if (m === 1) { const c = params.strokeColor || '#3e8a77'; return { x: c, y: c, z: c, grid: c }; }
   if (m === 2) return { x: '#8ab4ff', y: '#7ee7d0', z: '#c5a3ff', grid: '#7c8694' };
   if (m === 3) return { x: params.frameColX || '#e5484d', y: params.frameColY || '#4cc38a',
                         z: params.frameColZ || '#5b8def', grid: params.frameColGrid || '#8b909a' };
@@ -6649,37 +6483,47 @@ function drawWavePreview() {
   if (dock && !dock.hidden) { const c = document.getElementById('scope-dock-canvas'); drawWaveInto(c, c.getContext('2d')); }
 }
 function drawWaveInto(waveCanvas, waveCtx) {
-  // Match the backing store to the element's rendered size so the trace fills the
-  // box exactly (the box is now fluid-width, sized by CSS to the sidebar).
-  const cssW = waveCanvas.clientWidth || waveCanvas.width;
-  const cssH = waveCanvas.clientHeight || waveCanvas.height;
-  if (waveCanvas.width !== cssW)  waveCanvas.width = cssW;
-  if (waveCanvas.height !== cssH) waveCanvas.height = cssH;
-  const w = waveCanvas.width, h = waveCanvas.height;
+  // Draw at device resolution: the backing store is the rendered size times the
+  // pixel ratio, so the trace stays sharp on high-density screens. Hidden (no
+  // size yet), there is nothing to draw; a ResizeObserver redraws it on show.
+  const cssW = waveCanvas.clientWidth, cssH = waveCanvas.clientHeight;
+  if (!cssW || !cssH) return;
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  const w = Math.round(cssW * dpr), h = Math.round(cssH * dpr);
+  if (waveCanvas.width !== w)  waveCanvas.width = w;
+  if (waveCanvas.height !== h) waveCanvas.height = h;
   // Colours come from the theme, so the preview follows the stylesheet.
   const css = getComputedStyle(document.documentElement);
   const themed = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
+  waveCtx.setTransform(1, 0, 0, 1, 0, 0);
   waveCtx.fillStyle = themed('--bg', '#0c0c0e');
   waveCtx.fillRect(0, 0, w, h);
+  // A faint centre line and cycle marks, for reading the shape against.
   const CYC = Math.max(2, lapDiv());     // preview shows 2 cycles (a whole sub cycle)
+  waveCtx.fillStyle = themed('--border', '#222228');
+  waveCtx.fillRect(0, Math.round(h / 2 - dpr / 2), w, Math.max(1, Math.round(dpr)));
+  for (let c = 1; c < CYC; c++) waveCtx.fillRect(Math.round((c / CYC) * w), 0, Math.max(1, Math.round(dpr)), h);
   // Build, filter (same waveform stage as the figure), then plot each axis.
+  // Two samples per device pixel, so steep edges (square, fold) stay clean.
+  const N = w * 2;
+  const pad = 3 * dpr;
   const drawAxis = (type, axis, color, lw) => {
-    const n = w + 1;
-    const buf = new Float64Array(n);
-    for (let i = 0; i <= w; i++) { const t = (i / w) * Math.PI * 2 * CYC; buf[i] = processWave(t, t, type, axis); }
+    const buf = new Float64Array(N + 1);
+    for (let i = 0; i <= N; i++) { const t = (i / N) * Math.PI * 2 * CYC; buf[i] = processWave(t, t, type, axis); }
     if (filterIsOn() && onAxis('filterAxis', axis)) {
-      const wc = Math.PI * 2 * Math.min(0.49, (filterHarmonics() * CYC) / w);
-      filterPeriodic(buf, n, biquadCoeffs(filterType, wc, params.filterQ), filterAxisMix(axis));
+      const wc = Math.PI * 2 * Math.min(0.49, (filterHarmonics() * CYC) / N);
+      filterPeriodic(buf, N + 1, biquadCoeffs(filterType, wc, params.filterQ), filterAxisMix(axis));
     }
     waveCtx.beginPath();
-    for (let i = 0; i <= w; i++) {
-      const y = h / 2 - buf[i] * (h / 2 - 3);
-      i === 0 ? waveCtx.moveTo(i, y) : waveCtx.lineTo(i, y);
+    for (let i = 0; i <= N; i++) {
+      const x = (i / N) * w, y = h / 2 - Math.max(-1.05, Math.min(1.05, buf[i])) * (h / 2 - pad);
+      i === 0 ? waveCtx.moveTo(x, y) : waveCtx.lineTo(x, y);
     }
-    waveCtx.strokeStyle = color; waveCtx.lineWidth = lw; waveCtx.stroke();
+    waveCtx.lineJoin = 'round'; waveCtx.lineCap = 'round';
+    waveCtx.strokeStyle = color; waveCtx.lineWidth = lw * dpr; waveCtx.stroke();
   };
-  drawAxis(waveTypeY, 'y', themed('--accent2', '#60b0f0'), 1);    // Y dimmer, behind
-  drawAxis(waveTypeX, 'x', themed('--accent', '#c8f060'), 1.5);   // X in front
+  drawAxis(waveTypeY, 'y', themed('--accent2', '#60b0f0'), 1.25);   // Y dimmer, behind
+  drawAxis(waveTypeX, 'x', themed('--accent', '#c8f060'), 1.75);    // X in front
 }
 
 // ── Utility ───────────────────────────────────────────────────────────────────
@@ -11799,7 +11643,7 @@ function renderGridPad(i) {
   pad.classList.toggle('filled', !!p);
   pad.classList.toggle('active', i === gridActiveIdx);
   if (p) {
-    const col = (p.params && p.params.strokeColor) || '#b9f04f';
+    const col = (p.params && p.params.strokeColor) || '#3e8a77';
     pad.style.background = col;
     pad.style.borderColor = col;
     // Pick black/white label for legibility against the patch colour.
@@ -11872,7 +11716,7 @@ function setMorphStepMode(m) {
 // would stop protecting the waveform it promises to leave alone.
 const MORPH_DISCRETE = new Set(['fmRef', 'amRef', 'fx', 'fy', 'geometry', 'mirrorMode', 'shapeMode', 'warpMode', 'foldMode','trailMode', 'trailCount', 'm4Rotate', 'phase',
                                 'depthSrc', 'depthShade', 'showShadow', 'morphX', 'morphY',
-                                'columnView', 'colSlices', 'colHide', 'colCore', 'colSurface', 'colAxis', 'gradOn']);
+                                'columnView', 'colHide', 'colCore', 'colSurface', 'colAxis', 'gradOn']);
 // The rest of a patch's stepped state lives outside `params` — the waveforms, the
 // filter type, the view toggles. Same treatment, same list.
 const MORPH_DISCRETE_TOP = ['waveTypeX', 'waveTypeY', 'visualSwap', 'audioStereo', 'syncHard',
@@ -12026,47 +11870,77 @@ document.getElementById('grid-toggle').addEventListener('click', () => {
   setTimeout(() => { resize(); updateRecOverlay(); }, 230);
 });
 
-// ─── Interface themes ─────────────────────────────────────────────────────────
-// Clicking the title cycles the interface highlight: Lime → Tangerine → Orchid.
-// The colours live in the stylesheet (data-ui-theme on <html>). A figure still
-// drawn in the old highlight follows it; a colour you chose yourself stays.
-// It is a preference of this browser, not part of a patch.
-const UI_THEME_KEY = 'lissa-ui-theme';
+// ─── Interface themes and dark / light ────────────────────────────────────────
+// Clicking the title cycles the interface highlight: Teal → Tangerine → Orchid.
+// The ☀ / ☾ button beside the search switches dark and light. The colours live
+// in the stylesheet (data-ui-theme and data-mode on <html>). A figure still drawn
+// in the old highlight or on the old background follows; colours you chose
+// yourself stay. Both are preferences of this browser, not part of a patch.
+const UI_THEME_KEY = 'lissa-ui-theme', UI_MODE_KEY = 'lissa-ui-mode';
 const UI_THEMES = [
-  { id: 'lime', name: 'Lime', accent: '#b9f04f' },
-  { id: 'tangerine', name: 'Tangerine', accent: '#ff9d45' },
-  { id: 'orchid', name: 'Orchid', accent: '#e993ff' },
+  { id: 'teal', name: 'Teal', accent: '#3e8a77', light: '#2f7564' },
+  { id: 'tangerine', name: 'Tangerine', accent: '#ff9d45', light: '#b45a0c' },
+  { id: 'orchid', name: 'Orchid', accent: '#e993ff', light: '#93349f' },
 ];
-let uiTheme = 0;
+const UI_MODE_BG = { dark: '#07080a', light: '#f6f8fa' };
+// Figure defaults from before this look; a figure still in them is treated as untouched.
+const UI_OLD_FIGURE = { stroke: '#b9f04f', bg: '#08080a' };
+let uiTheme = 0, uiMode = 'dark';
+const uiFigure = () => ({ stroke: uiMode === 'light' ? UI_THEMES[uiTheme].light : UI_THEMES[uiTheme].accent, bg: UI_MODE_BG[uiMode] });
+function uiFollowFigure(prev) {
+  const now = uiFigure();
+  const set = (id, from, to) => {
+    const inp = document.getElementById(id);
+    if (!inp) return;
+    const v = inp.value.toLowerCase();
+    if (v !== to && [].concat(from).includes(v)) { inp.value = to; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+  };
+  set('stroke-color', prev.stroke, now.stroke);
+  set('bg-color', prev.bg, now.bg);
+}
 function applyUiTheme(i, save) {
-  const prev = UI_THEMES[uiTheme];
+  const prev = uiFigure();
   uiTheme = ((i % UI_THEMES.length) + UI_THEMES.length) % UI_THEMES.length;
   const t = UI_THEMES[uiTheme];
-  if (t.id === 'lime') delete document.documentElement.dataset.uiTheme;
+  if (uiTheme === 0) delete document.documentElement.dataset.uiTheme;
   else document.documentElement.dataset.uiTheme = t.id;
-  const inp = document.getElementById('stroke-color');
-  if (save && inp && inp.value.toLowerCase() === prev.accent && prev !== t) {
-    inp.value = t.accent; inp.dispatchEvent(new Event('input', { bubbles: true }));
-  }
+  if (save) uiFollowFigure(prev);
   const title = document.getElementById('app-title');
   if (title) title.title = `Interface colour: ${t.name}. Click for ${UI_THEMES[(uiTheme + 1) % UI_THEMES.length].name}`;
   if (typeof drawWavePreview === 'function') drawWavePreview();
   if (save) { try { localStorage.setItem(UI_THEME_KEY, t.id); } catch (e) {} }
+}
+function applyUiMode(mode, save) {
+  const prev = uiFigure();
+  uiMode = mode === 'light' ? 'light' : 'dark';
+  if (uiMode === 'light') document.documentElement.dataset.mode = 'light';
+  else delete document.documentElement.dataset.mode;
+  if (save) uiFollowFigure(prev);
+  const btn = document.getElementById('mode-toggle');
+  if (btn) {
+    const light = uiMode === 'light';
+    btn.firstElementChild.textContent = light ? '☾' : '☀';
+    btn.title = light ? 'Dark mode' : 'Light mode';
+    btn.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
+    btn.setAttribute('aria-pressed', String(light));
+  }
+  if (typeof drawWavePreview === 'function') drawWavePreview();
+  if (save) { try { localStorage.setItem(UI_MODE_KEY, uiMode); } catch (e) {} }
 }
 function cycleUiTheme() { applyUiTheme(uiTheme + 1, true); }
 (() => {
   const title = document.getElementById('app-title');
   title.addEventListener('click', cycleUiTheme);
   title.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cycleUiTheme(); } });
-  let saved = -1;
-  try { saved = UI_THEMES.findIndex(t => t.id === localStorage.getItem(UI_THEME_KEY)); } catch (e) {}
-  try { localStorage.removeItem('lissa-ui-hue'); } catch (e) {}   // the old hue setting has no meaning any more
+  document.getElementById('mode-toggle').addEventListener('click', () => applyUiMode(uiMode === 'light' ? 'dark' : 'light', true));
+  let saved = -1, mode = 'dark';
+  try { saved = UI_THEMES.findIndex(t => t.id === localStorage.getItem(UI_THEME_KEY)); mode = localStorage.getItem(UI_MODE_KEY) || 'dark'; } catch (e) {}
+  try { localStorage.removeItem('lissa-ui-hue'); localStorage.removeItem('lissa.skin'); } catch (e) {}   // retired settings
   applyUiTheme(Math.max(0, saved), false);
-  // The figure starts in Lime; with another theme saved, it starts in that one.
-  const inp = document.getElementById('stroke-color');
-  if (uiTheme > 0 && inp.value.toLowerCase() === UI_THEMES[0].accent) {
-    inp.value = UI_THEMES[uiTheme].accent; inp.dispatchEvent(new Event('input', { bubbles: true }));
-  }
+  applyUiMode(mode, false);
+  // The figure starts in the dark Teal defaults (or the old Lime ones, from an
+  // earlier visit); with another highlight or light mode saved, it follows.
+  uiFollowFigure({ stroke: [UI_THEMES[0].accent, UI_OLD_FIGURE.stroke], bg: [UI_MODE_BG.dark, UI_OLD_FIGURE.bg] });
 })();
 
 // ─── INIT ─────────────────────────────────────────────────────────────────────
@@ -12527,7 +12401,6 @@ function closeSearch(restore) {
 psInput.addEventListener('input', () => {
   if (!intro && psInput.value.trim().toLowerCase() === 'intro') { closeSearch(false); startIntro(); return; }
   if (/^\/?modes$/.test(psInput.value.trim().toLowerCase())) { closeSearch(false); toggleAdvModes(); return; }
-  if (/^\/?mockups?$/.test(psInput.value.trim().toLowerCase())) { closeSearch(false); openMockups(); return; }
   if (/^\/?automate$/.test(psInput.value.trim().toLowerCase())) { closeSearch(false); setAutomate(!autoOn, true); return; }
   if (/^(theme|hue|interface colou?r)$/.test(psInput.value.trim().toLowerCase())) { closeSearch(false); cycleUiTheme(); return; }
   psSel = 0; psRender();
@@ -12646,8 +12519,11 @@ function addPinButtons() {
     pin.textContent = on ? '★' : '☆';
     pin.setAttribute('aria-pressed', on ? 'true' : 'false');
     dock.hidden = !on;
+    // The figure shrinks to sit below the pinned display rather than under it.
+    document.body.classList.toggle('scope-pinned', on);
     if (save) { uiState.scopePin = on; saveUiState(); }
     drawWavePreview();
+    if (typeof resize === 'function') { resize(); if (typeof updateRecOverlay === 'function') updateRecOverlay(); }
   }
   pin.addEventListener('click', e => { e.preventDefault(); setScopePin(dock.hidden, true); });
   document.getElementById('scope-dock-x').addEventListener('click', () => setScopePin(false, true));
@@ -13734,204 +13610,34 @@ initPanelToggleState();
 updateIntervalLabelContrast();
 
 </script>
-<!-- ── Mockup skins (type "/mockups" into the search) ─────────────────────── -->
-<div class="skin-dock" id="skin-dock" role="dialog" aria-label="Mockup skins" hidden>
-  <span class="sk-t">mockups</span>
-  <div class="sk-g" role="group" aria-label="Skin" id="skin-pick"></div>
-  <span class="sk-sep" aria-hidden="true"></span>
-  <div class="sk-g" role="group" aria-label="Dark or light" id="skin-mode">
-    <button type="button" data-mode="dark">dark</button><button type="button" data-mode="light">light</button>
-  </div>
-  <span class="sk-sep" aria-hidden="true"></span>
-  <div class="sk-row">
-  <div class="sk-g"><span class="sk-l">box</span>
-  <div class="sk-g sk-var" role="group" aria-label="Box style" data-var="box">
-    <button type="button" data-v="">card</button><button type="button" data-v="hairline">hairline</button><button type="button" data-v="inset">inset</button><button type="button" data-v="band">band</button><button type="button" data-v="brackets">brackets</button>
-  </div></div>
-  <span class="sk-sep" aria-hidden="true"></span>
-  <div class="sk-g"><span class="sk-l">sub-box</span>
-  <div class="sk-g sk-var" role="group" aria-label="Subsection box style" data-var="sub">
-    <button type="button" data-v="">wash</button><button type="button" data-v="hairline">hairline</button><button type="button" data-v="inset">inset</button><button type="button" data-v="band">band</button><button type="button" data-v="brackets">brackets</button><button type="button" data-v="none">none</button>
-  </div></div>
-  </div>
-  <div class="sk-row">
-  <div class="sk-g"><span class="sk-l">slider</span>
-  <div class="sk-g sk-var" role="group" aria-label="Slider style" data-var="slider">
-    <button type="button" data-v="">thin</button><button type="button" data-v="fill">fill</button><button type="button" data-v="fader">fader</button>
-  </div></div>
-  <span class="sk-sep" aria-hidden="true"></span>
-  <div class="sk-g"><span class="sk-l">bar</span>
-    <input type="range" class="sk-bar" id="skin-bar" min="1" max="24" step="1" value="6" aria-label="Bar thickness in pixels">
-    <span class="sk-l" id="skin-bar-v">auto</span>
-    <div class="sk-g sk-var" role="group" aria-label="Bar thickness" data-var="bar"><button type="button" data-v="">auto</button></div>
-  </div>
-  <span class="sk-sep" aria-hidden="true"></span>
-  <div class="sk-g"><span class="sk-l">cap size</span>
-    <input type="range" class="sk-bar" id="skin-capsize" min="6" max="32" step="1" value="16" aria-label="Round cap size in pixels">
-    <span class="sk-l" id="skin-capsize-v"></span>
-    <div class="sk-g sk-var" role="group" aria-label="Round cap size" data-var="capsize"><button type="button" data-v="">auto</button></div>
-  </div>
-  <span class="sk-sep" aria-hidden="true"></span>
-  <div class="sk-g"><span class="sk-l">cap</span>
-  <div class="sk-g sk-var" role="group" aria-label="Round cap fill" data-var="cap">
-    <button type="button" data-v="">auto</button><button type="button" data-v="filled">filled</button><button type="button" data-v="empty">empty</button>
-  </div>
-  <span class="sk-l">edge</span>
-  <div class="sk-g sk-var" role="group" aria-label="Round cap border" data-var="edge">
-    <button type="button" data-v="">auto</button><button type="button" data-v="border">bordered</button><button type="button" data-v="none">no border</button>
-  </div></div>
-  <span class="sk-sep" aria-hidden="true"></span>
-  <div class="sk-g"><span class="sk-l">highlight</span>
-    <input type="color" class="sk-col" id="skin-accent" value="#ececea" aria-label="Main highlight colour">
-    <div class="sk-g sk-var" role="group" aria-label="Main highlight colour" data-var="accent"><button type="button" data-v="">auto</button></div>
-  </div>
-  <span class="sk-sep" aria-hidden="true"></span>
-  <button type="button" id="skin-close" aria-label="Close the skin picker">✕</button>
-  </div>
-</div>
 <script>
-// The layout and every control stay as they are; a skin only re-shapes and
-// re-colours them (the stylesheet, under data-skin / data-mode on <html>).
-// A figure still drawn in the previous skin's colours follows; colours you
-// picked yourself stay. Kept per browser, like the interface colour.
+// Filled sliders: each range carries --lo / --hi (0..1), the span the fill
+// covers. Most fill from the left; one that rests in the middle (its starting
+// value is the centre of its range, like X ◂ ▸ Y or bias) fills from the
+// centre towards the side it has moved to. Values also change without input
+// events (LFOs, MIDI, presets, automation), so the visible ones are read every frame.
 (() => {
-  const KEY = 'lissa.skin';
-  const SKINS = [
-    { id: '', name: 'original' },
-    { id: 'rail', name: 'rail', fig: { dark: ['#1f1f23', '#ececea'], light: ['#e7e7e4', '#141414'] } },
-    { id: 'console', name: 'console', fig: { dark: ['#1f1f23', '#ececea'], light: ['#e7e7e4', '#141414'] } },
-    { id: 'tiles', name: 'tiles', fig: { dark: ['#07080a', '#4fdf8e'], light: ['#f6f8fa', '#0e8546'] } },
-  ];
-  const ORIGINAL_BG = '#08080a';
-  // Skins that no longer exist: their figure colours, so a saved one hands back cleanly.
-  const RETIRED = { glyph: { dark: ['#121115', '#e8a65c'], light: ['#f4f0e8', '#9a560f'] } };
-  const dock = document.getElementById('skin-dock');
-  const pick = document.getElementById('skin-pick');
-  const modeBtns = [...document.querySelectorAll('#skin-mode button')];
-  let cur = { id: '', mode: 'dark' };
-  const vars = { box: '', sub: '', slider: '', bar: '', capsize: '', cap: '', edge: '', accent: '' };
-  const capIn = document.getElementById('skin-capsize'), capV = document.getElementById('skin-capsize-v');
-  const accIn = document.getElementById('skin-accent');
-  const barIn = document.getElementById('skin-bar'), barV = document.getElementById('skin-bar-v');
-  const varGroups = [...document.querySelectorAll('#skin-dock .sk-var')];
-  function syncVars(save) {
-    const root = document.documentElement;
-    Object.entries(vars).forEach(([k, v]) => { if (v) root.dataset[k] = v; else delete root.dataset[k]; });
-    if (vars.bar) { root.style.setProperty('--bar-h', vars.bar + 'px'); barIn.value = vars.bar; }
-    else root.style.removeProperty('--bar-h');
-    barV.textContent = vars.bar ? vars.bar + 'px' : '';
-    barIn.disabled = !cur.id;
-    if (vars.capsize) { root.style.setProperty('--cap-size', vars.capsize + 'px'); capIn.value = vars.capsize; }
-    else root.style.removeProperty('--cap-size');
-    capV.textContent = vars.capsize ? vars.capsize + 'px' : '';
-    capIn.disabled = !cur.id;
-    // A chosen highlight overrides the skin's; the text on it turns dark or
-    // light by the colour's luminance.
-    if (cur.id && vars.accent) {
-      root.style.setProperty('--accent', vars.accent);
-      root.style.setProperty('--on-accent', lum(vars.accent) > 0.45 ? '#111111' : '#f4f4f2');
-    } else { root.style.removeProperty('--accent'); root.style.removeProperty('--on-accent'); }
-    accIn.value = vars.accent || (cur.id ? figOf(cur)[1] : '#ececea');
-    accIn.disabled = !cur.id;
-    if (typeof drawWavePreview === 'function') drawWavePreview();
-    varGroups.forEach(g => g.querySelectorAll('button').forEach(b => {
-      b.setAttribute('aria-pressed', String(!!cur.id && b.dataset.v === vars[g.dataset.var]));
-      b.disabled = !cur.id;
-    }));
-    if (save) { try { localStorage.setItem(KEY, JSON.stringify({ ...cur, ...vars })); } catch (e) {} }
-    trackFill();
-  }
-  barIn.addEventListener('input', () => { vars.bar = barIn.value; syncVars(true); });
-  capIn.addEventListener('input', () => { vars.capsize = capIn.value; syncVars(true); });
-  function lum(hex) {
-    const c = hex.replace('#', '').match(/../g).map(x => parseInt(x, 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-  }
-  // The figure's stroke follows the highlight while it is still drawn in the old one.
-  function setAccent(v) {
-    const prev = figOf(cur)[1];
-    vars.accent = v;
-    syncVars(true);
-    if (cur.id && params.strokeColor.toLowerCase() === prev) setColor('stroke-color', figOf(cur)[1]);
-  }
-  accIn.addEventListener('input', () => setAccent(accIn.value.toLowerCase()));
-  varGroups.forEach(g => g.querySelectorAll('button').forEach(b =>
-    b.addEventListener('click', () => {
-      if (g.dataset.var === 'accent') return setAccent(b.dataset.v);
-      vars[g.dataset.var] = b.dataset.v; syncVars(true);
-    })));
-  // Filled sliders need each value as a fraction (--v). Values also move
-  // without input events (LFOs, MIDI, presets), so a frame loop keeps the
-  // visible ones current while a filled variant is on.
-  let fillRaf = 0;
-  function trackFill() {
-    const on = !!cur.id && !!vars.slider;
-    if (!on) { cancelAnimationFrame(fillRaf); fillRaf = 0; return; }
-    if (fillRaf) return;
-    const tick = () => {
-      document.querySelectorAll('.tab-panel:not([hidden]) input[type=range], .pin-dock input[type=range], .auto-dock input[type=range]').forEach(r => {
-        const lo = +r.min || 0, hi = r.max === '' ? 100 : +r.max;
-        const v = hi > lo ? ((+r.value - lo) / (hi - lo)).toFixed(4) : '0';
-        if (r._v !== v) { r._v = v; r.style.setProperty('--v', v); }
-      });
-      fillRaf = requestAnimationFrame(tick);
-    };
-    fillRaf = requestAnimationFrame(tick);
-  }
-
-  const figOf = s => {
-    const k = SKINS.find(x => x.id === s.id);
-    if (k && k.fig) return vars.accent ? [k.fig[s.mode][0], vars.accent] : k.fig[s.mode];
-    if (RETIRED[s.id]) return RETIRED[s.id][s.mode];
-    return [ORIGINAL_BG, (UI_THEMES[uiTheme] || UI_THEMES[0]).accent];
+  const isCentred = r => {
+    if (r._centred !== undefined) return r._centred;
+    const lo = +r.min || 0, hi = r.max === '' ? 100 : +r.max;
+    if (r.id === 'audio-vol') return (r._centred = false);   // starts at half, but is a level, not a balance
+    const d = r.getAttribute('value');
+    return (r._centred = d !== null && hi > lo && Math.abs(+d - (lo + hi) / 2) <= (hi - lo) * 1e-6);
   };
-  function setColor(id, v) {
-    const inp = document.getElementById(id);
-    if (!inp || inp.value.toLowerCase() === v) return;
-    inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true }));
-  }
-  function applySkin(id, mode, save) {
-    const prevFig = figOf(cur);
-    cur = { id, mode: mode === 'light' ? 'light' : 'dark' };
-    const root = document.documentElement;
-    if (cur.id) { root.dataset.skin = cur.id; root.dataset.mode = cur.mode; }
-    else { delete root.dataset.skin; delete root.dataset.mode; }
-    // The figure follows only while it is still in the previous skin's colours.
-    const [bg, fg] = figOf(cur);
-    if (params.bgColor.toLowerCase() === prevFig[0]) setColor('bg-color', bg);
-    if (params.strokeColor.toLowerCase() === prevFig[1]) setColor('stroke-color', fg);
-    if (typeof drawWavePreview === 'function') drawWavePreview();
-    pick.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.skin === cur.id)));
-    modeBtns.forEach(b => { b.setAttribute('aria-pressed', String(!!cur.id && b.dataset.mode === cur.mode)); b.disabled = !cur.id; });
-    syncVars(save);
-  }
-
-  SKINS.forEach(s => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.dataset.skin = s.id; b.textContent = s.name;
-    b.addEventListener('click', () => applySkin(s.id, cur.mode, true));
-    pick.appendChild(b);
-  });
-  modeBtns.forEach(b => b.addEventListener('click', () => applySkin(cur.id, b.dataset.mode, true)));
-  let ret = null;
-  function closeMockups() {
-    dock.hidden = true;
-    if (ret && ret.focus) try { ret.focus(); } catch (e) {}
-  }
-  document.getElementById('skin-close').addEventListener('click', closeMockups);
-  dock.addEventListener('keydown', e => { if (e.key === 'Escape') { closeMockups(); e.preventDefault(); e.stopPropagation(); } });
-  window.openMockups = () => {
-    ret = document.activeElement;
-    dock.hidden = false;
-    (pick.querySelector('[aria-pressed="true"]') || pick.firstElementChild).focus();
+  const tick = () => {
+    document.querySelectorAll('.tab-panel:not([hidden]) input[type=range], .pin-dock input[type=range], .auto-dock input[type=range], .ps-box input[type=range]').forEach(r => {
+      const lo = +r.min || 0, hi = r.max === '' ? 100 : +r.max;
+      const v = hi > lo ? Math.min(1, Math.max(0, (+r.value - lo) / (hi - lo))) : 0;
+      const key = v.toFixed(4);
+      if (r._v === key) return;
+      r._v = key;
+      const c = isCentred(r);
+      r.style.setProperty('--lo', c ? Math.min(v, 0.5).toFixed(4) : '0');
+      r.style.setProperty('--hi', c ? Math.max(v, 0.5).toFixed(4) : key);
+    });
+    requestAnimationFrame(tick);
   };
-
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-  if (saved) Object.keys(vars).forEach(k => { vars[k] = saved[k] || ''; });
-  if (saved && RETIRED[saved.id]) { cur = { id: saved.id, mode: saved.mode === 'light' ? 'light' : 'dark' }; applySkin('', 'dark', true); }
-  else if (saved && SKINS.some(s => s.id === saved.id)) applySkin(saved.id, saved.mode, false);
-  else applySkin('', 'dark', false);
+  requestAnimationFrame(tick);
 })();
 </script>
 </body>
