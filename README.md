@@ -37,6 +37,14 @@ dark and light. A figure still drawn in the old highlight or on the old
 background follows; colours you picked yourself stay. Both are kept per
 browser.
 
+## Mobile
+
+On a phone or tablet, the first tap asks the browser for full screen, which
+hides its toolbars and tabs; the ⛶ button brings it back after you leave it.
+iPhone Safari has no full-screen API: add lissa to the home screen there
+(Share → Add to Home Screen) and it opens without the browser around it, as it
+does from any home-screen icon (`manifest.webmanifest`).
+
 ## Storage
 
 UI state, locks, the readout toggle, the interface colour, dark/light and intro progress are kept in

@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>lissa</title>
+<!-- Installed to a home screen, lissa opens without the browser's toolbars. -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#07080a">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400&display=swap');
 
@@ -215,6 +223,8 @@
   .tab-panel:focus { outline: none; }
   /* ── Parameter search ( / ) ───────────────────────────────────────────── */
   .mode-toggle { margin-left: auto; }
+  .fs-toggle + .mode-toggle { margin-left: 0; }
+  .fs-toggle[hidden] { display: none; }
   .search-toggle {
     background: none; border: 1px solid var(--border); border-radius: var(--radius);
     color: var(--label); font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em;
@@ -590,6 +600,8 @@
   }
   .scope-dock[hidden] { display: none; }
   body.scope-pinned .canvas-area { padding-top: 88px !important; }
+  /* On a phone the sidebar is short; the display scrolls with the tab there. */
+  @media (max-width: 860px) { .wave-scope { position: static; margin-top: 0; } }
   .scope-dock canvas { display: block; width: 100%; height: 100%; border-radius: 2px; }
   .scope-dock .dk-x { position: absolute; top: 2px; right: 4px; background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 11px; opacity: 0; }
   .scope-dock:hover .dk-x, .scope-dock .dk-x:focus-visible { opacity: 1; }
@@ -2073,6 +2085,7 @@ input[type=range]::-moz-range-thumb {
           aria-label="Collapse or expand the controls sidebar" aria-expanded="true" aria-controls="sidebar-panel"><span aria-hidden="true">☰</span></button>
   <h1 id="app-title" role="button" tabindex="0" title="Click to change the interface colour" aria-label="lissa: change the interface colour">lissa</h1>
   <span>parametric figure generator</span>
+  <button class="mode-toggle fs-toggle" id="fs-toggle" type="button" title="Full screen" aria-label="Full screen" hidden><span aria-hidden="true">⛶</span></button>
   <button class="mode-toggle" id="mode-toggle" type="button" title="Light mode" aria-label="Switch to light mode" aria-pressed="false"><span aria-hidden="true">☀</span></button>
   <button class="search-toggle" id="search-toggle" type="button" title="Find a parameter ( / )"
           aria-label="Find a parameter" aria-haspopup="dialog" aria-controls="param-search"><span aria-hidden="true">⌕</span> find <kbd>/</kbd></button>
@@ -2151,16 +2164,16 @@ input[type=range]::-moz-range-thumb {
             <div class="wave-toggle" style="margin-bottom:6px" role="group" aria-label="Waterfall wave">
               <button class="wave-btn" data-wfaxis="0" aria-pressed="false">X</button>
               <button class="wave-btn" data-wfaxis="1" aria-pressed="false">Y</button>
-              <button class="wave-btn active" data-wfaxis="2" aria-pressed="true">BOTH</button>
-              <button class="wave-btn" data-wfaxis="3" aria-pressed="false" title="X and Y added, as one line">SUM</button>
+              <button class="wave-btn" data-wfaxis="2" aria-pressed="false">BOTH</button>
+              <button class="wave-btn active" data-wfaxis="3" aria-pressed="true" title="X and Y added, as one line">SUM</button>
             </div>
             <div class="wave-toggle" id="wf-layout-row" style="margin-bottom:6px" role="group" aria-label="Waterfall layout for both waves">
               <button class="wave-btn active" data-wflayout="0" aria-pressed="true">SIDE BY SIDE</button>
               <button class="wave-btn" data-wflayout="1" aria-pressed="false">INTERLEAVED</button>
             </div>
             <div class="wave-toggle" style="margin-bottom:6px" role="group" aria-label="When a new line is added">
-              <button class="wave-btn active" data-wfmode="0" aria-pressed="true" title="One line once a change settles">STEP</button>
-              <button class="wave-btn" data-wfmode="1" aria-pressed="false" title="Lines keep coming while something changes">SWEEP</button>
+              <button class="wave-btn" data-wfmode="0" aria-pressed="false" title="One line once a change settles">STEP</button>
+              <button class="wave-btn active" data-wfmode="1" aria-pressed="true" title="Lines keep coming while something changes">SWEEP</button>
             </div>
             <div class="param-row">
               <div class="param-header"><label>Lines</label><span class="val" id="wf-lines-val">32</span></div>
@@ -2947,16 +2960,16 @@ input[type=range]::-moz-range-thumb {
             <button class="wave-btn active" type="button" data-colaxis="0" aria-pressed="true">VERTICAL</button>
             <button class="wave-btn" type="button" data-colaxis="1" aria-pressed="false">HORIZONTAL</button>
           </div>
-          <div class="param-header" style="margin:6px 0 4px"><label>Skin</label></div>
-          <div class="wave-toggle" style="margin-bottom:6px">
+          <div class="param-header tc-keep" style="margin:6px 0 4px"><label>Skin</label></div>
+          <div class="wave-toggle tc-keep" style="margin-bottom:6px">
             <button class="wave-btn active" type="button" data-colsurf="0" aria-pressed="true">SLICES</button>
             <button class="wave-btn" type="button" data-colsurf="1" aria-pressed="false">SURFACE</button>
             <button class="wave-btn" type="button" data-colsurf="2" aria-pressed="false">BOTH</button>
           </div>
-          <div class="info-text" data-info-label="the skin">
+          <div class="info-text tc-keep" data-info-label="the skin">
             <strong>SLICES</strong>: the stacked figures. <strong>SURFACE</strong>: one smooth, lit, closed solid through all phase positions. <strong>BOTH</strong>: the solid with the slices drawn on it as lines.
           </div>
-          <div class="param-row">
+          <div class="param-row tc-keep">
             <div class="param-header"><label>Depth shading</label><span class="val" id="col-shade-val">70%</span></div>
             <input type="range" id="col-shade" min="0" max="1" step="0.01" value="0.7">
           </div>
@@ -2966,10 +2979,10 @@ input[type=range]::-moz-range-thumb {
           </div>
           <div class="checkbox-row" id="col-core-row">
             <input type="checkbox" id="col-core">
-            <label for="col-core">Black core (fill the gaps between slices)</label>
+            <label for="col-core">Core (fill the gaps between slices with the background)</label>
           </div>
-          <div class="info-text" data-info-label="the black core">
-            Fills the column's whole volume in black and draws the slices on its outside, so you can't see between them to the slices behind. Needs WebGL2.
+          <div class="info-text" data-info-label="the core">
+            Fills the column's whole volume in the background colour and draws the slices on its outside, so you can't see between them to the slices behind. Needs WebGL2.
           </div>
         </div>
       </div>
@@ -3432,8 +3445,8 @@ let params = {
   ifLight: 135,    // interference relief: light azimuth in degrees
   wfLines: 32,     // waterfall: how many lines the stack keeps
   wfHeight: 2.5,   // waterfall: wave height, in line spacings
-  wfMode: 0,       // waterfall: 0 = a line once a change settles, 1 = lines while it changes
-  wfAxis: 2,       // waterfall: 0 = X, 1 = Y, 2 = both
+  wfMode: 1,       // waterfall: 0 = a line once a change settles, 1 = lines while it changes
+  wfAxis: 3,       // waterfall: 0 = X, 1 = Y, 2 = both, 3 = sum
   wfLayout: 0,     // waterfall, both waves: 0 = side by side, 1 = interleaved
   unisonDetune: 0, // unison pair detune in cents (audio) / ghost drift rate (visual)
   unisonMix: 0,    // unison pair level 0..1 (0 = off)
@@ -3466,7 +3479,7 @@ let params = {
   colElev: 25,        // column view: camera elevation, degrees (drag vertically)
   colYaw: 0,          // column view: yaw about the column axis, degrees (drag horizontally)
   colHide: 1,         // column view: fill each slice with the background (hidden lines)
-  colCore: 0,         // column view, slices: a black solid core under the slices (no see-through gaps)
+  colCore: 0,         // column view, slices: a solid core in the background colour under the slices (no see-through gaps)
   colSurface: 0,      // column view: 0 = slice lines, 1 = a lit surface spanned over them, 2 = surface + lines
   colShade: 0.7,      // column view: depth shading amount (how far the back recedes into the background)
   colAxis: 0,         // column view: 0 = vertical column, 1 = turned a quarter turn into a horizontal bar
@@ -4270,10 +4283,17 @@ function drawTorusSlices(g, w, h, phase, zoom) {
   g.strokeStyle = paint; g.lineWidth = lw; g.lineJoin = 'round'; g.lineCap = 'round';
   const dashOn = !!applyDotDash(g, params.dotsLine ?? 1, lw);
   const knot = params.colKnot ?? 1;
-  g.save();
-  if (knot) g.globalAlpha *= 0.5;   // the slices recede so the knot through them reads
-  drawAdvancedFigure(g, w, h, { n: total, breaks, x: _advX, y: _advY, z: _advZ }, w / 2, h / 2, rx, ry, mirrors, shaded, paint, lw);
-  g.restore();
+  const skin = colSurfaceMode();
+  if (skin !== COL_SURF_OFF) {
+    // SURFACE / BOTH: the tube between neighbouring slices as lit panels.
+    const D = ((Math.round(turns * N) % N) + N) % N;   // where ring n meets ring 0 again
+    drawTorusSkin(g, n, N, per, D, w / 2, h / 2, rx, ry, mirrors, skin === COL_SURF_LINES, lw);
+  } else {
+    g.save();
+    if (knot) g.globalAlpha *= 0.5;   // the slices recede so the knot through them reads
+    drawAdvancedFigure(g, w, h, { n: total, breaks, x: _advX, y: _advY, z: _advZ }, w / 2, h / 2, rx, ry, mirrors, shaded, paint, lw);
+    g.restore();
+  }
   if (knot) {
     const KX = new Float64Array(K + 1), KY = new Float64Array(K + 1), KZ = new Float64Array(K + 1);
     for (let i = 0; i <= K; i++) { geoPoint(4, kx[i], kxq[i], ky[i], kyq[i], _G); tilt(i, _G.x, _G.y, _G.z, KX, KY, KZ); }
@@ -4281,6 +4301,69 @@ function drawTorusSlices(g, w, h, phase, zoom) {
     drawAdvancedFigure(g, w, h, { n: K + 1, breaks: [0], x: KX, y: KY, z: KZ }, w / 2, h / 2, rx, ry, mirrors, shaded, paint, lw * 1.4);
   }
   if (dashOn) { g.setLineDash([]); g.lineWidth = lw; }
+}
+// The torus column's skin, drawn on the 2D canvas: each ring of the slice list
+// (_advX/Y/Z, n rings of `per` points) is sampled at M points, neighbouring rings
+// are joined into quads (the last ring meets the first, D samples round), and the
+// quads are painted far to near, lit by how squarely they face the viewer and
+// faded with depth like the column's own surface. With `lines` (BOTH) the slices
+// go into the same depth order as strokes, so the near skin hides the far ones.
+const TORUS_SKIN_M = 72;
+let _tsX = new Float32Array(0), _tsY = new Float32Array(0), _tsZ = new Float32Array(0);
+function drawTorusSkin(g, n, N, per, D, cx, cy, rx, ry, mirrors, lines, lw) {
+  const M = TORUS_SKIN_M, step = N / M, P = n * M;
+  if (_tsX.length < P) { _tsX = new Float32Array(P); _tsY = new Float32Array(P); _tsZ = new Float32Array(P); }
+  const stroke = params.strokeColor, bg = params.bgColor, shade = params.colShade ?? 0.7;
+  // 48 lit levels × 8 depth levels, mixed once per frame instead of per quad.
+  const LV = 48, DV = 8, pal = new Array(LV * DV);
+  for (let d = 0; d < DV; d++) {
+    const fade = 1 - shade * 0.85 * (1 - d / (DV - 1));
+    for (let l = 0; l < LV; l++) pal[d * LV + l] = mixHex(stroke, bg, (0.22 + 0.78 * l / (LV - 1)) * fade * (lines ? 0.6 : 1));
+  }
+  const linePal = new Array(DV);
+  for (let d = 0; d < DV; d++) linePal[d] = mixHex(stroke, bg, 1 - shade * 0.85 * (1 - d / (DV - 1)));
+  const ix = (k, m) => k * M + (m % M);
+  for (const [mx, my] of mirrors) {
+    for (let k = 0; k < n; k++) for (let m = 0; m < M; m++) {
+      const o = k * per + Math.round(m * step);
+      figureXform(_advX[o], _advY[o], _advZ[o], false);
+      const q = ix(k, m);
+      _tsX[q] = cx + rx * _Q.x * mx; _tsY[q] = cy + ry * _Q.y * my; _tsZ[q] = _Q.z;
+    }
+    // Items: quads (type 0) and, for BOTH, slice segments (type 1), with depth.
+    const items = [];
+    const sh = Math.round(D / step);
+    for (let k = 0; k < n; k++) {
+      const k1 = (k + 1) % n, off = k1 === 0 ? sh : 0;
+      for (let m = 0; m < M; m++) {
+        const a = ix(k, m), b = ix(k, m + 1), c = ix(k1, m + off), d = ix(k1, m + 1 + off);
+        items.push({ t: 0, a, b, c, d, z: (_tsZ[a] + _tsZ[b] + _tsZ[c] + _tsZ[d]) * 0.25 });
+        if (lines) items.push({ t: 1, a, b, z: (_tsZ[a] + _tsZ[b]) * 0.5 - 0.004 });
+      }
+    }
+    items.sort((p, q) => q.z - p.z);   // larger z is farther: paint those first
+    g.lineJoin = 'round';
+    for (const it of items) {
+      const near = Math.max(0, Math.min(1, 0.5 - 0.5 * it.z / 0.98)), dl = Math.round(near * (DV - 1));
+      if (it.t === 1) {
+        g.strokeStyle = linePal[dl]; g.lineWidth = lw;
+        g.beginPath(); g.moveTo(_tsX[it.a], _tsY[it.a]); g.lineTo(_tsX[it.b], _tsY[it.b]); g.stroke();
+        continue;
+      }
+      // Facing: the quad's screen-space normal against the view direction.
+      const ux = _tsX[it.b] - _tsX[it.a], uy = _tsY[it.b] - _tsY[it.a], uz = (_tsZ[it.b] - _tsZ[it.a]) * rx;
+      const vx = _tsX[it.c] - _tsX[it.a], vy = _tsY[it.c] - _tsY[it.a], vz = (_tsZ[it.c] - _tsZ[it.a]) * rx;
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      const len = Math.hypot(nx, ny, nz) || 1;
+      const lam = Math.abs(nz) / len;
+      const col = pal[dl * LV + Math.round(lam * (LV - 1))];
+      g.fillStyle = col; g.strokeStyle = col; g.lineWidth = 0.75;   // the hairline closes the seams
+      g.beginPath();
+      g.moveTo(_tsX[it.a], _tsY[it.a]); g.lineTo(_tsX[it.b], _tsY[it.b]);
+      g.lineTo(_tsX[it.d], _tsY[it.d]); g.lineTo(_tsX[it.c], _tsY[it.c]);
+      g.closePath(); g.fill(); g.stroke();
+    }
+  }
 }
 // Stroke an advPoints() list through the shared view transform, with mirrors and,
 // for the solid ones, the same depth-binned shading the torus knot gets.
@@ -5995,7 +6078,7 @@ void main() {
   float near = clamp(0.5 - 0.5 * vZ / 0.98, 0.0, 1.0);
   float fade = 1.0 - uShade * 0.85 * (1.0 - near);
   if (uCore > 0.5) {
-    // Solid black core, the slices drawn on it as lines in their own colours.
+    // Solid core in the background colour, the slices drawn on it as lines in their own colours.
     // Where the slices crowd under a pixel the line pattern would only alias, so
     // it settles to its average coverage instead.
     float fw = fwidth(vV);
@@ -6003,7 +6086,7 @@ void main() {
     float w = fw * uLineW;
     float l = 1.0 - smoothstep(w, w + fw, d);
     l = mix(l, min(1.0, 2.0 * w), smoothstep(0.18, 0.45, fw));
-    o = vec4(mix(vec3(0.0), mix(uBg, base, fade), l), 1.0);
+    o = vec4(mix(uBg, mix(uBg, base, fade), l), 1.0);
     return;
   }
   vec3 col = base * (0.26 + 0.74 * lam) + vec3(0.22 * spec);
@@ -6199,7 +6282,7 @@ function drawColumnSlices(g, C) {
   }
 }
 
-// SLICES with the core on: the GPU surface drawn as a black solid with the slice
+// SLICES with the core on: the GPU surface drawn as a background-coloured solid with the slice
 // lines on it, so nothing shows through the gaps between the slices.
 function colCoreActive() { return colSurfaceMode() === COL_SURF_OFF && !!params.colCore; }
 function colUsesGL() { return colSurfaceMode() !== COL_SURF_OFF || !!params.colCore; }
@@ -10226,7 +10309,7 @@ const MAP_TARGETS = {
   gradOn:     { label:'Gradient',          toggle:true, apply:b => { params.gradOn = b ? 1 : 0; updateGradControls(); } },
   gradAngle:  { label:'Gradient Angle',   min:0,    max:359,            apply:v => { params.gradAngle = v; updateGradControls(); } },
   colHide:    { label:'Column Solid Slices', toggle:true, apply:b => { params.colHide = b ? 1 : 0; const cb=document.getElementById('col-hide'); if (cb) cb.checked = b; } },
-  colCore:    { label:'Column Black Core', toggle:true, apply:b => { params.colCore = b ? 1 : 0; const cb=document.getElementById('col-core'); if (cb) cb.checked = b; refreshVisibility(); } },
+  colCore:    { label:'Column Core', toggle:true, apply:b => { params.colCore = b ? 1 : 0; const cb=document.getElementById('col-core'); if (cb) cb.checked = b; refreshVisibility(); } },
   constructionView: { label:'Construction View', toggle:true, apply:b => clickCheckbox('construction-view', b) },
   animatePhase:     { label:'Animate Phase',     toggle:true, apply:b => { animating = b; document.getElementById('animate').checked=b; document.getElementById('anim-speed-row').classList.toggle('vis-off', !b); } },
   visualSwap:       { label:'Visual X/Y Swap',   toggle:true, apply:b => { visualSwap = b; updateSwapBtn(); } },
@@ -11722,6 +11805,9 @@ const MORPH_DISCRETE = new Set(['fmRef', 'amRef', 'fx', 'fy', 'geometry', 'mirro
 const MORPH_DISCRETE_TOP = ['waveTypeX', 'waveTypeY', 'visualSwap', 'audioStereo', 'syncHard',
                             'filterType', 'phaseModulators', 'animating',
                             'constructionView'];
+// Stepped, but not switched at the start or end of a glide: they ramp through
+// their whole steps instead, exactly as if their slider were dragged.
+const MORPH_RAMP_STEPPED = new Set(['colSlices']);
 // A copy of `target` whose stepped fields are taken from `source` instead. Both
 // arguments are serializePreset()-shaped, so this composes a patch out of one
 // patch's continuous half and another's stepped half.
@@ -11773,7 +11859,10 @@ function tickPresetMorph(now) {
   u = u * u * (3 - 2 * u);   // smoothstep
   _morph.keys.forEach(k => {
     const tv = _morph.to[k] !== undefined ? _morph.to[k] : PARAM_DEFAULTS[k];
-    params[k] = _morph.from[k] + (tv - _morph.from[k]) * u;
+    const v = _morph.from[k] + (tv - _morph.from[k]) * u;
+    // A ramp in whole steps, applied the way dragging its slider does.
+    if (MORPH_RAMP_STEPPED.has(k)) { const r = Math.round(v); if (r !== params[k]) MAP_TARGETS[k].apply(r); return; }
+    params[k] = v;
   });
   // Colours glide too — hue takes the short way around the wheel.
   const dh = ((((_morph.toHSL.h - _morph.fromHSL.h) % 360) + 540) % 360) - 180;
@@ -13611,6 +13700,30 @@ updateIntervalLabelContrast();
 
 </script>
 <script>
+// Mobile: hide the browser's toolbars. Opened from a home-screen icon the
+// manifest already does it (display: fullscreen). In a browser tab, the first tap
+// asks for full screen where the browser allows it (Chrome, Firefox, Samsung
+// Internet, iPad Safari; iPhone Safari has no such API, so there the home-screen
+// icon is the way). Leaving full screen is respected: the ⛶ button brings it back.
+(() => {
+  const touch = matchMedia('(pointer: coarse)').matches;
+  const standalone = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
+  const root = document.documentElement;
+  const req = root.requestFullscreen || root.webkitRequestFullscreen;
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  if (!touch || standalone || !req) return;
+  const btn = document.getElementById('fs-toggle');
+  const go = () => { try { const r = req.call(root, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } catch (e) {} };
+  btn.addEventListener('click', () => {
+    if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else go();
+  });
+  const sync = () => { btn.hidden = !!fsEl(); if (typeof resize === 'function') setTimeout(resize, 120); };
+  document.addEventListener('fullscreenchange', sync); document.addEventListener('webkitfullscreenchange', sync);
+  sync();
+  const first = () => { window.removeEventListener('pointerup', first, true); if (!fsEl()) go(); };
+  window.addEventListener('pointerup', first, true);
+})();
 // Filled sliders: each range carries --lo / --hi (0..1), the span the fill
 // covers. Most fill from the left; one that rests in the middle (its starting
 // value is the centre of its range, like X ◂ ▸ Y or bias) fills from the
