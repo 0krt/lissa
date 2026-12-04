@@ -11,20 +11,26 @@ Open `index.html` in a browser, or use the GitHub Pages site deployed from
 
 The controls are split into five tabs.
 
-- **Shape** — geometry (lateral, con-current, counter-current, rose, torus
-  knot, raw waves), per-axis amplitude and frequency, damping and ratio
-  presets.
+- **Shape** — geometry (lateral 2D/3D, currents (con-current or
+  counter-current), rose, torus knot, waves/waterfall), per-axis amplitude and
+  frequency, damping and ratio presets. The waterfall has a flat and an
+  isometric view, and exports its lines as a wavetable for Ableton Live's
+  Wavetable (mono WAV, 1024 samples per frame, one frame per line, up to 256).
+  Switching from a 3D mode to a flat one puts the orbit back to its default.
 - **Sound** — waveforms, synthesis (FM/AM, sub oscillator),
   audio output and input source. The waveform display heads the tab and stays
   under the tab bar while the rest scrolls; its ☆ pins it above the figure, and the figure shrinks to sit below it.
-- **Look** — view, colour, stroke, symmetry, trail, 3D lift, construction view
+- **Look** — view, colour (the gradient end has its own hue, saturation and
+  lightness), stroke, symmetry, trail, 3D lift, construction view
   and column view.
-- **Motion** — LFOs and evolve.
+- **Motion** — LFOs and evolve. Each LFO target can take its own range: the
+  LFO then sweeps that range instead of riding on the control's value.
 - **Setup** — note input (manual or MIDI), MIDI input and CC mapping, wave out,
   video recording, patch files, wavetable export and image export.
 
 `/` opens a search over every control. Parameters can be locked (🔒) so
-randomizing leaves them alone, and pinned (☆) for quick access.
+randomizing leaves them alone, pinned (☆) for quick access, and mapped to a
+MIDI CC with their **CC** button (click it, then move a control).
 
 Typing `intro` in the search starts a guided introduction that unlocks the app
 one synthesis stage at a time; progress is kept per browser.
@@ -33,7 +39,8 @@ one synthesis stage at a time; progress is kept per browser.
 
 Click the **lissa** title to cycle the interface highlight: Teal (the
 default), Tangerine and Orchid. The ☀ / ☾ button beside the search switches
-dark and light. A figure still drawn in the old highlight or on the old
+dark and light; ↺ beside it resets every parameter (click again within 8 s to
+undo). A figure still drawn in the old highlight or on the old
 background follows; colours you picked yourself stay. Both are kept per
 browser.
 
