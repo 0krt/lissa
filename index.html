@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#07080a">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400&family=VT323&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400&family=VT323&family=Share+Tech+Mono&family=Antonio:wght@500;700&family=Space+Mono:wght@400;700&display=swap');
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -2135,11 +2135,11 @@ input[type=range]::-moz-range-thumb {
 :root[data-vapor] .tab-btn[aria-selected="true"] svg { stroke: #080301; }
 :root[data-vapor] :is(.wave-btn, .view-tg, .lfo-wave-btn, .mod-wave-btn):not(.active):hover { background: var(--hover-wash) !important; color: var(--vap-hi); }
 :root[data-vapor] :is(header h1, .section-label, .subsection-label, .tab-btn, .vel-label, .mod-group-label, .lfo-num, .grid-toggle) {
-  font-family: var(--vap-font); letter-spacing: 0.12em; text-transform: uppercase;
+  font-family: var(--vap-font) !important; letter-spacing: 0.12em; text-transform: uppercase;
 }
 :root[data-vapor] header h1 { font-size: 22px; color: var(--vap); font-weight: 400; }
 :root[data-vapor] header h1::before { content: '\25B6\00a0'; font-size: 14px; vertical-align: 2px; }
-:root[data-vapor] header > span { font-family: var(--vap-font); font-size: 16px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); }
+:root[data-vapor] header > span { font-family: var(--vap-font) !important; font-size: 16px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); }
 :root[data-vapor] .section-label { font-size: 19px; }
 :root[data-vapor] :is(.subsection-label, .vel-label, .mod-group-label, .lfo-num) { font-size: 15px; }
 :root[data-vapor] .tab-btn { letter-spacing: 0.02em; }
@@ -2165,12 +2165,160 @@ input[type=range]::-moz-range-thumb {
     radial-gradient(ellipse 120% 110% at 50% 50%, transparent 55%, rgba(0,0,0,0.55) 100%);
 }
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-vapor]::before {
+  :root[data-vapor=""]::before {
     content: ''; position: fixed; inset: 0; z-index: 2147482999; pointer-events: none;
     background: rgba(255,111,30,0.025); animation: vap-hum 7s ease-in-out infinite;
   }
   @keyframes vap-hum { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
 }
+
+/* ── /vapor styles ─────────────────────────────────────────────────────────
+   Four more panels in the same family, picked with "/vapor grid", "/vapor
+   scope", "/vapor vector", "/vapor draft" (or by clicking the title while the
+   look is on). Each re-sets the tokens above and adds its own few rules. All of
+   them are lo-fi and instant: no transitions anywhere while one is on. */
+:root[data-vapor] *, :root[data-vapor] *::before, :root[data-vapor] *::after { transition: none !important; }
+
+/* GRID — an amber electroluminescent panel: hard bitmap type, no glow, solid
+   inverse bars for headings and the active row, a fine dot pitch. */
+:root[data-vapor="grid"]:not(#_) {
+  --vap: #ffb000; --vap-hi: #ffd15c; --vap-dim: #8c5f00; --vap-faint: #2e1f00;
+  --bg: #0b0700; --panel: #0b0700; --card: #0b0700; --popover: #120c00; --mode-bg: #0b0700;
+  --muted: #d08f00; --track: #241800; --fill: #ffb000; --danger: #ff5a00;
+  --vap-glow: 0 0 1px rgba(255,176,0,0.6);
+  --pop-shadow: 0 0 0 2px var(--vap);
+}
+:root[data-vapor="grid"] body { background: #0b0700; }
+:root[data-vapor="grid"] :is(.section, .lfo-panel, .mod-group, .map-row, .pin-dock, .ps-box, .ro-pop, .intro-card, .wave-scope) {
+  border: 2px solid var(--vap) !important; box-shadow: none !important;
+}
+:root[data-vapor="grid"] .section > .section-label { letter-spacing: 0.05em; background: var(--vap); color: #0b0700 !important; text-shadow: none; margin: -2px -2px 10px; padding: 2px 10px; }
+:root[data-vapor="grid"] :is(.param-header label, .checkbox-row label, .color-row label, .param-header .val, .wave-btn, .map-add-btn, .btn, .preset-btn, .search-toggle, .grid-toggle) {
+  font-family: var(--vap-font) !important; font-size: 15px; letter-spacing: 0.04em;
+}
+:root[data-vapor="grid"] :is(.param-header label, .checkbox-row label, .color-row label) { font-size: 14.5px; letter-spacing: 0; text-transform: uppercase; }
+:root[data-vapor="grid"] :is(.section > .section-label button, .section > .sec-help, .section > .sec-help *) { color: #0b0700 !important; border-color: #0b0700 !important; text-shadow: none; }
+:root[data-vapor="grid"] input[type=range] { outline: 1px solid var(--vap-dim); }
+:root[data-vapor="grid"] input[type=range]::-webkit-slider-thumb { background: #0b0700; width: 3px; box-shadow: none; }
+:root[data-vapor="grid"] input[type=range]::-moz-range-thumb { background: #0b0700; width: 3px; box-shadow: none; }
+:root[data-vapor="grid"] #lissajous-canvas { filter: none; }
+:root[data-vapor="grid"]::after {
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.3) 0 1px, transparent 1px 2px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.3) 0 1px, transparent 1px 2px);
+}
+
+/* SCOPE — a bench oscilloscope: yellow phosphor on smoked glass, boxed soft-key
+   menus with inverse picks, a graticule laid over the figure. */
+:root[data-vapor="scope"]:not(#_) {
+  --vap: #e9bb4c; --vap-hi: #fff0b8; --vap-dim: #7a6430; --vap-faint: #2d2a20;
+  --bg: #16150f; --panel: #16150f; --card: #1a1912; --popover: #1d1b13; --mode-bg: #121109;
+  --muted: #bfa060; --track: #2a2818; --fill: #a8873a; --danger: #ff6a3a;
+  --vap-glow: 0 0 2px rgba(233,187,76,0.7), 0 0 7px rgba(233,187,76,0.25);
+  --vap-font: 'Share Tech Mono', 'IBM Plex Mono', monospace;
+  --font-ui: 'Share Tech Mono', 'IBM Plex Mono', monospace; --font-num: var(--font-ui); --font-display: var(--font-ui);
+}
+:root[data-vapor="scope"] body { background: radial-gradient(ellipse 85% 85% at 60% 50%, #23211a 0%, #16150f 60%, #0c0b07 100%) fixed; font-family: var(--vap-font) !important; }
+:root[data-vapor="scope"] :is(.section, .lfo-panel, .mod-group, .map-row, .wave-scope) { border: 1.5px solid var(--vap-dim) !important; border-radius: 3px !important; }
+:root[data-vapor="scope"] :is(.wave-btn, .preset-btn, .view-tg, .lfo-wave-btn, .mod-wave-btn, .map-add-btn, .btn, .btn-outline, .mode-toggle, .search-toggle, .grid-toggle, .sidebar-toggle) {
+  border-color: var(--vap-dim) !important; border-radius: 3px !important;
+}
+:root[data-vapor="scope"] :is(.section-label, .subsection-label, .tab-btn, header h1) { font-family: var(--vap-font) !important; }
+:root[data-vapor="scope"] header h1 { font-size: 19px; }
+:root[data-vapor="scope"] header h1::before { content: '\25A1\00a0'; }
+:root[data-vapor="scope"] .section-label { font-size: 15px; }
+:root[data-vapor="scope"] .canvas-area::before {
+  content: ''; position: absolute; inset: 24px 56px 40px 24px; pointer-events: none; z-index: 1;
+  border: 1px solid rgba(233,187,76,0.35);
+  background:
+    linear-gradient(rgba(233,187,76,0.32), rgba(233,187,76,0.32)) center / 100% 1px no-repeat,
+    linear-gradient(rgba(233,187,76,0.32), rgba(233,187,76,0.32)) center / 1px 100% no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(233,187,76,0.16) calc(10% - 1px) 10%),
+    repeating-linear-gradient(0deg, transparent 0 calc(12.5% - 1px), rgba(233,187,76,0.16) calc(12.5% - 1px) 12.5%);
+}
+:root[data-vapor="scope"]::after { background: radial-gradient(ellipse 110% 100% at 50% 50%, transparent 60%, rgba(0,0,0,0.5) 100%); }
+
+/* VECTOR — a calligraphic flight display: blue double-ruled frames, tall
+   condensed capitals in pale cyan, the figure in yellow-green, red for alarms.
+   Nothing is filled except an active switch's legend box. */
+:root[data-vapor="vector"]:not(#_) {
+  --vap: #2e9bff; --vap-hi: #b9f3ff; --vap-dim: #1e5fa8; --vap-faint: #0b2442;
+  --bg: #020605; --panel: #020605; --card: #030807; --popover: #04100e; --mode-bg: #020605;
+  --text: #b9f3ff; --label: #8fe6ff; --muted: #5fb6d8; --track: #06201c; --fill: #3fd68a;
+  --accent: #2e9bff; --accent2: #d7ff5a; --accent2-text: #d7ff5a; --sub-text: #d7ff5a; --head-text: #b9f3ff;
+  --danger: #ff4a3a; --warn: #d7ff5a;
+  --vap-glow: 0 0 2px rgba(120,220,255,0.65);
+  --vap-font: 'Antonio', 'IBM Plex Sans', sans-serif;
+  --on-accent: #020605;
+}
+:root[data-vapor="vector"] body { background: #020605; }
+:root[data-vapor="vector"] :is(.section, .lfo-panel, .wave-scope, .pin-dock, .ps-box, .ro-pop) {
+  border: 2px solid var(--vap) !important; outline: 2px solid var(--vap); outline-offset: 3px; margin-bottom: 14px;
+}
+:root[data-vapor="vector"] :is(.mod-group, .map-row) { border: 1.5px solid var(--vap-dim) !important; }
+:root[data-vapor="vector"] :is(.wave-btn, .preset-btn, .view-tg, .lfo-wave-btn, .mod-wave-btn, .map-add-btn, .btn, .btn-outline, .mode-toggle, .search-toggle, .grid-toggle, .sidebar-toggle, .retrig-btn) {
+  border: 1.5px solid var(--vap-dim) !important; color: var(--text);
+}
+:root[data-vapor="vector"] :is(.wave-btn.active, .preset-btn.active, .lfo-wave-btn.active, .mod-wave-btn.active, .mod-axis-btn.active, .view-tg.active,
+  .retrig-btn.active, .grid-toggle.open, .tab-btn[aria-selected="true"], .btn-primary) {
+  background: transparent !important; color: #d7ff5a !important; border-color: #d7ff5a !important; box-shadow: inset 0 0 0 1.5px #020605, inset 0 0 0 3px #d7ff5a; text-shadow: 0 0 2px rgba(215,255,90,0.7);
+}
+:root[data-vapor="vector"] .tab-btn[aria-selected="true"] svg { stroke: #d7ff5a; }
+:root[data-vapor="vector"] :is(.mod-group > :first-child, .lfo-panel > :first-child, .subsection-label) {
+  background: transparent !important; border-bottom: 1.5px solid var(--vap-dim) !important;
+}
+:root[data-vapor="vector"] :is(.mod-group > :first-child, .lfo-panel > :first-child, .subsection-label),
+:root[data-vapor="vector"] :is(.mod-group, .lfo-panel) > :first-child :is(.vel-label, .mod-group-label, .lfo-num, label, span, button) { color: #b9f3ff !important; }
+:root[data-vapor="vector"] :is(.param-header label, .checkbox-row label, .color-row label, .param-header .val, .wave-btn, .map-add-btn, .btn, .preset-btn, .search-toggle, .grid-toggle) {
+  font-family: var(--vap-font) !important; font-size: 13px; font-weight: 500; letter-spacing: 0.04em;
+}
+:root[data-vapor="vector"] .tab-btn { letter-spacing: 0.02em; }
+:root[data-vapor="vector"] .tab-btn span { font-size: 12px; }
+:root[data-vapor="vector"] :is(header h1, .section-label, .subsection-label, .tab-btn, .vel-label, .mod-group-label, .lfo-num) { font-weight: 700; letter-spacing: 0.1em; }
+:root[data-vapor="vector"] header h1 { font-size: 24px; color: #b9f3ff; }
+:root[data-vapor="vector"] header h1::before { content: ''; }
+:root[data-vapor="vector"] .param-header .val { color: #d7ff5a; border: 1.5px solid var(--vap-dim); padding: 0 4px; }
+:root[data-vapor="vector"] #lissajous-canvas { filter: drop-shadow(0 0 2px rgba(215,255,90,0.6)); }
+:root[data-vapor="vector"]::after { background: repeating-linear-gradient(0deg, rgba(0,0,0,0.25) 0 1px, transparent 1px 3px); }
+
+/* DRAFT — a specification drawing: hairlines in signal orange on charcoal,
+   title-block panels, small mono capitals, solid orange only where it is on. */
+:root[data-vapor="draft"]:not(#_) {
+  --vap: #f2a33a; --vap-hi: #ffc574; --vap-dim: #a86c1e; --vap-faint: #3a3430;
+  --bg: #272524; --panel: #272524; --card: #272524; --popover: #2e2b29; --mode-bg: #272524;
+  --text: #f2a33a; --label: #f2a33a; --muted: #c98a3a; --track: #3a3430; --fill: #f2a33a;
+  --on-accent: #272524; --danger: #ff6a4a;
+  --vap-glow: none; --pop-shadow: 0 0 0 1px var(--vap);
+  --vap-font: 'Space Mono', 'IBM Plex Mono', monospace;
+  --font-ui: var(--vap-font); --font-num: var(--vap-font); --font-display: var(--vap-font);
+}
+:root[data-vapor="draft"] body { background: #272524; text-shadow: none; font-family: var(--vap-font) !important; }
+:root[data-vapor="draft"] :is(.section, .lfo-panel, .mod-group, .map-row, .wave-scope, .pin-dock, .ps-box, .ro-pop) { border: 1px solid var(--vap) !important; box-shadow: none !important; }
+:root[data-vapor="draft"] :is(.wave-btn, .preset-btn, .view-tg, .lfo-wave-btn, .mod-wave-btn, .map-add-btn, .btn, .btn-outline, .mode-toggle, .search-toggle, .grid-toggle, .sidebar-toggle, .retrig-btn, select, input[type=number]) {
+  border: 1px solid var(--vap) !important;
+}
+:root[data-vapor="draft"] :is(.wave-btn.active, .preset-btn.active, .view-tg.active, .tab-btn[aria-selected="true"], .btn-primary) { box-shadow: none; }
+:root[data-vapor="draft"] .section > .section-label { border-bottom: 1px solid var(--vap); margin: 0 -12px 10px; padding: 0 12px 6px; }
+:root[data-vapor="draft"] :is(header h1, .section-label, .subsection-label, .tab-btn, .vel-label, .mod-group-label, .lfo-num) { font-family: var(--vap-font) !important; font-weight: 400; }
+:root[data-vapor="draft"] header h1 { font-size: 17px; letter-spacing: 0.2em; }
+:root[data-vapor="draft"] header h1::before { content: '||\00a0'; font-size: 17px; vertical-align: 0; }
+:root[data-vapor="draft"] header h1::after { content: '\00a0||'; }
+:root[data-vapor="draft"] .section-label { font-size: 13px; letter-spacing: 0.16em; }
+:root[data-vapor="draft"] :is(.subsection-label, .vel-label, .mod-group-label, .lfo-num, .tab-btn span) { font-size: 11px; }
+:root[data-vapor="draft"] :is(.param-header label, .checkbox-row label, .color-row label) { font-size: 10.5px; letter-spacing: 0.08em; }
+/* Sliders read as dimension lines: a hairline with end ticks, the value as a heavier run. */
+:root[data-vapor="draft"] input[type=range] {
+  outline: 0; --bar-h: 9px;
+  background:
+    linear-gradient(var(--vap), var(--vap)) left center / 1px 100% no-repeat,
+    linear-gradient(var(--vap), var(--vap)) right center / 1px 100% no-repeat,
+    linear-gradient(to right, transparent calc(var(--lo, 0) * 100%), var(--vap) 0 calc(var(--hi, 0) * 100%), transparent 0) center / 100% 3px no-repeat,
+    linear-gradient(var(--vap-dim), var(--vap-dim)) center / 100% 1px no-repeat !important;
+}
+:root[data-vapor="draft"] input[type=range]::-webkit-slider-thumb { background: var(--vap-hi); width: 2px; box-shadow: none; }
+:root[data-vapor="draft"] input[type=range]::-moz-range-thumb { background: var(--vap-hi); width: 2px; box-shadow: none; }
+:root[data-vapor="draft"] #lissajous-canvas { filter: none; }
+:root[data-vapor="draft"]::after { background: none; }
 </style>
 </head>
 <body>
@@ -11674,19 +11822,38 @@ const UI_MODE_BG = { dark: '#07080a', light: '#f6f8fa' };
 // Figure defaults from before this look; a figure still in them is treated as untouched.
 const UI_OLD_FIGURE = { stroke: '#b9f04f', bg: '#08080a' };
 let uiTheme = 0, uiMode = 'dark', uiVapor = false;
-const UI_VAPOR_KEY = 'lissa-ui-vapor', UI_VAPOR_FIGURE = { stroke: '#ff6f1e', bg: '#080301' };
-const uiFigure = () => uiVapor ? { ...UI_VAPOR_FIGURE }
+const UI_VAPOR_KEY = 'lissa-ui-vapor', UI_VAPOR_STYLE_KEY = 'lissa-ui-vapor-style';
+// The /vapor styles, with the figure colours each brings.
+const UI_VAPOR_STYLES = [
+  { id: '',       name: 'Sodium', stroke: '#ff6f1e', bg: '#080301' },
+  { id: 'grid',   name: 'Grid',   stroke: '#ffb000', bg: '#0b0700' },
+  { id: 'scope',  name: 'Scope',  stroke: '#e9bb4c', bg: '#16150f' },
+  { id: 'vector', name: 'Vector', stroke: '#d7ff5a', bg: '#020605' },
+  { id: 'draft',  name: 'Draft',  stroke: '#f2a33a', bg: '#272524' },
+];
+let uiVaporStyle = 0;
+const uiFigure = () => uiVapor ? { stroke: UI_VAPOR_STYLES[uiVaporStyle].stroke, bg: UI_VAPOR_STYLES[uiVaporStyle].bg }
   : ({ stroke: uiMode === 'light' ? UI_THEMES[uiTheme].light : UI_THEMES[uiTheme].accent, bg: UI_MODE_BG[uiMode] });
 // /vapor: the sodium-vapour LCD skin. It sits over the highlight and dark/light
 // (which are kept, and come back when it is turned off).
-function applyUiVapor(on, save) {
+function applyUiVapor(on, save, style) {
   const prev = uiFigure();
   uiVapor = !!on;
-  if (uiVapor) document.documentElement.dataset.vapor = ''; else delete document.documentElement.dataset.vapor;
+  if (style !== undefined) {
+    const i = typeof style === 'number' ? style : UI_VAPOR_STYLES.findIndex(v => v.id === style);
+    if (i >= 0) uiVaporStyle = ((i % UI_VAPOR_STYLES.length) + UI_VAPOR_STYLES.length) % UI_VAPOR_STYLES.length;
+  }
+  if (uiVapor) document.documentElement.dataset.vapor = UI_VAPOR_STYLES[uiVaporStyle].id; else delete document.documentElement.dataset.vapor;
   if (save) uiFollowFigure(prev);
+  const title = document.getElementById('app-title');
+  if (title && uiVapor) title.title = `Style: ${UI_VAPOR_STYLES[uiVaporStyle].name}. Click for ${UI_VAPOR_STYLES[(uiVaporStyle + 1) % UI_VAPOR_STYLES.length].name}`;
+  else if (!uiVapor && typeof applyUiTheme === 'function' && _uiThemeReady) applyUiTheme(uiTheme, false);
   if (typeof drawWavePreview === 'function') drawWavePreview();
-  if (save) { try { localStorage.setItem(UI_VAPOR_KEY, uiVapor ? '1' : '0'); } catch (e) {} }
+  if (save) { try { localStorage.setItem(UI_VAPOR_KEY, uiVapor ? '1' : '0'); localStorage.setItem(UI_VAPOR_STYLE_KEY, UI_VAPOR_STYLES[uiVaporStyle].id); } catch (e) {} }
 }
+let _uiThemeReady = false;
+// The title cycles the highlight normally, and the /vapor style while that is on.
+function cycleTitle() { if (uiVapor) applyUiVapor(true, true, uiVaporStyle + 1); else cycleUiTheme(); }
 function uiFollowFigure(prev) {
   const now = uiFigure();
   const set = (id, from, to) => {
@@ -11730,15 +11897,20 @@ function applyUiMode(mode, save) {
 function cycleUiTheme() { applyUiTheme(uiTheme + 1, true); }
 (() => {
   const title = document.getElementById('app-title');
-  title.addEventListener('click', cycleUiTheme);
-  title.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cycleUiTheme(); } });
+  title.addEventListener('click', cycleTitle);
+  title.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cycleTitle(); } });
   document.getElementById('mode-toggle').addEventListener('click', () => applyUiMode(uiMode === 'light' ? 'dark' : 'light', true));
   let saved = -1, mode = 'dark';
   try { saved = UI_THEMES.findIndex(t => t.id === localStorage.getItem(UI_THEME_KEY)); mode = localStorage.getItem(UI_MODE_KEY) || 'dark'; } catch (e) {}
   try { localStorage.removeItem('lissa-ui-hue'); localStorage.removeItem('lissa.skin'); } catch (e) {}   // retired settings
   applyUiTheme(Math.max(0, saved), false);
   applyUiMode(mode, false);
-  try { if (localStorage.getItem(UI_VAPOR_KEY) === '1') applyUiVapor(true, false); } catch (e) {}
+  try {
+    const st = localStorage.getItem(UI_VAPOR_STYLE_KEY) || '';
+    if (localStorage.getItem(UI_VAPOR_KEY) === '1') applyUiVapor(true, false, st);
+    else applyUiVapor(false, false, st);
+  } catch (e) {}
+  _uiThemeReady = true;
   // The figure starts in the dark Teal defaults (or the old Lime ones, from an
   // earlier visit); with another highlight or light mode saved, it follows.
   uiFollowFigure({ stroke: [UI_THEMES[0].accent, UI_OLD_FIGURE.stroke], bg: [UI_MODE_BG.dark, UI_OLD_FIGURE.bg] });
@@ -12203,11 +12375,19 @@ psInput.addEventListener('input', () => {
   if (!intro && psInput.value.trim().toLowerCase() === 'intro') { closeSearch(false); startIntro(); return; }
   if (/^\/?modes$/.test(psInput.value.trim().toLowerCase())) { closeSearch(false); toggleAdvModes(); return; }
   if (/^\/?automate$/.test(psInput.value.trim().toLowerCase())) { closeSearch(false); setAutomate(!autoOn, true); return; }
-  if (/^\/vapor$/.test(psInput.value.trim().toLowerCase())) { closeSearch(false); applyUiVapor(!uiVapor, true); return; }
+  const vq = psInput.value.trim().toLowerCase();
+  // Bare "/vapor" waits for Enter or a pause, so "/vapor grid" can be typed through it.
+  clearTimeout(_vapTimer);
+  if (/^\/vapor$/.test(vq)) _vapTimer = setTimeout(() => { if (!psEl.hidden && psInput.value.trim().toLowerCase() === '/vapor') { closeSearch(false); applyUiVapor(!uiVapor, true); } }, 900);
+  // "/vapor grid" etc. picks a style (and turns the look on); "/vapor sodium" is the first.
+  const vm = vq.match(/^\/vapor\s+(sodium|grid|scope|vector|draft)$/);
+  if (vm) { closeSearch(false); applyUiVapor(true, true, vm[1] === 'sodium' ? 0 : vm[1]); return; }
   if (/^(theme|hue|interface colou?r)$/.test(psInput.value.trim().toLowerCase())) { closeSearch(false); cycleUiTheme(); return; }
   psSel = 0; psRender();
 });
+let _vapTimer = 0;
 psInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && psInput.value.trim().toLowerCase() === '/vapor') { clearTimeout(_vapTimer); closeSearch(false); applyUiVapor(!uiVapor, true); e.preventDefault(); return; }
   if (e.key === 'ArrowDown') { psSel = Math.min(psHits.length - 1, psSel + 1); psMark(); e.preventDefault(); }
   else if (e.key === 'ArrowUp') { psSel = Math.max(0, psSel - 1); psMark(); e.preventDefault(); }
   else if (e.key === 'Enter') { psGo(psSel); e.preventDefault(); }

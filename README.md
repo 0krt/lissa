@@ -47,7 +47,11 @@ Typing `/vapor` in the search switches to a hidden alternative look: a
 monochrome LCD lit by a sodium-vapour backlight (amber on near-black, square
 outlined panels, lit segments for active switches, a glow and a pixel grid).
 The figure's colours follow if you haven't changed them. Typing `/vapor` again
-turns it off; the setting is kept per browser. A figure still drawn in the old highlight or on the old
+turns it off; the setting is kept per browser. Four more styles in the same
+family: `/vapor grid` (amber electroluminescent panel), `/vapor scope` (bench
+oscilloscope with a graticule), `/vapor vector` (blue double-ruled flight
+display) and `/vapor draft` (orange specification drawing); `/vapor sodium`
+goes back to the first. While the look is on, clicking the title cycles them. A figure still drawn in the old highlight or on the old
 background follows; colours you picked yourself stay. Both are kept per
 browser.
 
