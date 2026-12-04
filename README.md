@@ -43,16 +43,23 @@ default), Tangerine and Orchid. The ☀ / ☾ button beside the search switches
 dark and light; ↺ beside it resets every parameter (click again within 8 s to
 undo).
 
-Typing `/vapor` in the search switches to a hidden alternative look: a
-monochrome LCD lit by a sodium-vapour backlight (amber on near-black, square
-outlined panels, lit segments for active switches, a glow and a pixel grid).
-The figure's colours follow if you haven't changed them. Typing `/vapor` again
-turns it off; the setting is kept per browser. Four more styles in the same
-family: `/vapor grid` (amber electroluminescent panel), `/vapor scope` (bench
-oscilloscope with a graticule), `/vapor vector` (blue double-ruled flight
-display) and `/vapor draft` (orange specification drawing); `/vapor sodium`
-goes back to the first. While the look is on, clicking the title cycles them. A figure still drawn in the old highlight or on the old
-background follows; colours you picked yourself stay. Both are kept per
+Typing `/vapor` in the search (then Enter, or a pause) switches to a hidden
+alternative look: an amber electroluminescent panel with bitmap type, square
+outlined panels, solid inverse bars for headings and active switches, and a
+fine dot pitch. Typing `/vapor` again turns it off. Six variations:
+
+- `/vapor grid`: the base look.
+- `/vapor bit`: 1-bit pixel art. Every pixel is either ink or amber, nothing
+  between; the figure is drawn at half resolution and scaled up unsmoothed.
+- `/vapor neg`: amber backlight, dark ink.
+- `/vapor list`: file-manager screen. Text rows under rules, no boxes;
+  sliders as rows of blocks.
+- `/vapor dot`: coarse dot-matrix panel with a little bloom.
+- `/vapor crt`: a tube: phosphor bloom, red/blue fringing, scanlines, rounded
+  vignette, and a flicker and roll bar when motion is allowed.
+
+While the look is on, clicking the title cycles them. A figure still drawn in
+the old colours follows; colours you picked yourself stay. Both are kept per
 browser.
 
 ## Mobile
