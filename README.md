@@ -41,7 +41,13 @@ one synthesis stage at a time; progress is kept per browser.
 Click the **lissa** title to cycle the interface highlight: Teal (the
 default), Tangerine and Orchid. The ☀ / ☾ button beside the search switches
 dark and light; ↺ beside it resets every parameter (click again within 8 s to
-undo). A figure still drawn in the old highlight or on the old
+undo).
+
+Typing `/vapor` in the search switches to a hidden alternative look: a
+monochrome LCD lit by a sodium-vapour backlight (amber on near-black, square
+outlined panels, lit segments for active switches, a glow and a pixel grid).
+The figure's colours follow if you haven't changed them. Typing `/vapor` again
+turns it off; the setting is kept per browser. A figure still drawn in the old highlight or on the old
 background follows; colours you picked yourself stay. Both are kept per
 browser.
 

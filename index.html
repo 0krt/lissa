@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#07080a">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400&family=VT323&display=swap');
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -2091,6 +2091,86 @@ input[type=range]::-moz-range-thumb {
 }
 .mode-toggle:hover { color: var(--text); border-color: var(--muted); }
 .mode-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ── /vapor: a monochrome LCD lit by a sodium-vapour backlight ──────────────
+   Hidden until "/vapor" is typed in the search; a preference of this browser.
+   One amber-orange in three strengths on near-black, square outlined panels,
+   lit segments for the active switches, a faint glow and a pixel grid over it
+   all. The :not(#_) lifts these above the dark/light and highlight rules, which
+   it replaces while it is on. */
+:root[data-vapor]:not(#_) {
+  --vap: #ff6f1e; --vap-hi: #ffb36b; --vap-dim: #9a3d0e; --vap-faint: #3a1406;
+  --bg: #080301; --panel: #0a0402; --card: #0c0402; --popover: #120602; --mode-bg: #080301;
+  --text: var(--vap-hi); --label: var(--vap); --muted: #c4591a; --border: var(--vap-faint); --card-border: var(--vap-dim);
+  --control-border: var(--vap-dim); --track: #1f0b03; --fill: #b8480f;
+  --accent: var(--vap); --accent2: var(--vap-hi); --accent2-text: var(--vap-hi); --sub-text: var(--vap-hi);
+  --accent-hi: var(--vap-hi); --on-accent: #080301; --head-text: var(--vap); --focus: var(--vap-hi);
+  --danger: #ff3b1e; --warn: var(--vap-hi);
+  --wash: rgba(255,111,30,0.035); --wash-2: rgba(255,111,30,0.06); --hover-wash: rgba(255,111,30,0.1);
+  --a1-soft: rgba(255,111,30,0.1); --a1-mid: rgba(255,111,30,0.16); --a2-soft: rgba(255,179,107,0.1); --a2-mid: rgba(255,179,107,0.15); --a2-strong: rgba(255,179,107,0.28);
+  --scrim: rgba(8,3,1,0.6); --overlay: rgba(10,4,2,0.88); --dock: rgba(10,4,2,0.9); --popover-sel: #2a0e04;
+  --card-radius: 0; --radius: 0; --btn-radius: 0; --ctl-radius: 0; --pill-radius: 0;
+  --card-shadow: none; --pop-shadow: 0 0 0 1px var(--vap), 0 0 24px rgba(255,111,30,0.25);
+  --vap-glow: 0 0 3px rgba(255,111,30,0.75), 0 0 9px rgba(255,111,30,0.3);
+  --vap-font: 'VT323', 'IBM Plex Mono', monospace;
+  color-scheme: dark;
+}
+:root[data-vapor] body {
+  background: radial-gradient(ellipse 90% 80% at 55% 45%, #1c0903 0%, #0b0401 60%, #050100 100%) fixed;
+  text-shadow: var(--vap-glow);
+}
+:root[data-vapor] .sidebar, :root[data-vapor] header, :root[data-vapor] .preset-sidebar, :root[data-vapor] .bottom-bar { background: transparent; }
+:root[data-vapor] :is(.section, .lfo-panel, .mod-group, .map-row, .pin-dock, .ps-box, .ro-pop, .intro-card, .wave-scope) {
+  border: 1.5px solid var(--vap-dim) !important; border-radius: 0 !important; box-shadow: inset 0 0 18px rgba(255,111,30,0.05);
+}
+:root[data-vapor] :is(.wave-btn, .preset-btn, #xy-swap-btn, .lfo-wave-btn, .mod-wave-btn, .mod-axis-btn, .map-add-btn, .btn, .btn-outline, .mode-toggle,
+  .search-toggle, .grid-toggle, .sidebar-toggle, .view-tg, .retrig-btn, .map-cc-btn, .grid-pad, select, input[type=number], input[type=text]) {
+  border-radius: 0 !important; border-color: var(--vap-dim) !important; background: transparent; color: var(--vap);
+}
+/* A switch that is on is a lit segment: solid amber, dark legend. */
+:root[data-vapor] :is(.wave-btn.active, .preset-btn.active, .lfo-wave-btn.active, .mod-wave-btn.active, .mod-axis-btn.active, .view-tg.active,
+  .retrig-btn.active, .grid-toggle.open, .tab-btn[aria-selected="true"], .btn-primary) {
+  background: var(--vap) !important; color: #080301 !important; border-color: var(--vap) !important; text-shadow: none; box-shadow: 0 0 10px rgba(255,111,30,0.45);
+}
+:root[data-vapor] .tab-btn[aria-selected="true"] svg { stroke: #080301; }
+:root[data-vapor] :is(.wave-btn, .view-tg, .lfo-wave-btn, .mod-wave-btn):not(.active):hover { background: var(--hover-wash) !important; color: var(--vap-hi); }
+:root[data-vapor] :is(header h1, .section-label, .subsection-label, .tab-btn, .vel-label, .mod-group-label, .lfo-num, .grid-toggle) {
+  font-family: var(--vap-font); letter-spacing: 0.12em; text-transform: uppercase;
+}
+:root[data-vapor] header h1 { font-size: 22px; color: var(--vap); font-weight: 400; }
+:root[data-vapor] header h1::before { content: '\25B6\00a0'; font-size: 14px; vertical-align: 2px; }
+:root[data-vapor] header > span { font-family: var(--vap-font); font-size: 16px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); }
+:root[data-vapor] .section-label { font-size: 19px; }
+:root[data-vapor] :is(.subsection-label, .vel-label, .mod-group-label, .lfo-num) { font-size: 15px; }
+:root[data-vapor] .tab-btn { letter-spacing: 0.02em; }
+:root[data-vapor] .tab-btn span { font-size: 13px; }
+:root[data-vapor] :is(.param-header label, .checkbox-row label, .color-row label) { text-transform: uppercase; letter-spacing: 0.06em; }
+:root[data-vapor] .param-header .val { color: var(--vap-hi); font-variant-numeric: tabular-nums; }
+:root[data-vapor] input[type=range] {
+  background: linear-gradient(to right, var(--track) calc(var(--lo, 0) * 100%), var(--fill) 0 calc(var(--hi, 0) * 100%), var(--track) 0) !important;
+  outline: 1px solid var(--vap-faint); outline-offset: -1px;
+}
+:root[data-vapor] input[type=range]::-webkit-slider-thumb { background: var(--vap-hi); box-shadow: 0 0 6px var(--vap); }
+:root[data-vapor] input[type=range]::-moz-range-thumb { background: var(--vap-hi); box-shadow: 0 0 6px var(--vap); }
+:root[data-vapor] input[type=checkbox] { accent-color: var(--vap); }
+:root[data-vapor] input[type=color] { filter: sepia(1) saturate(4) hue-rotate(-20deg); }
+:root[data-vapor] #lissajous-canvas { filter: drop-shadow(0 0 2.5px rgba(255,111,30,0.55)); }
+/* The panel itself: a pixel grid over everything, and the backlight falling off
+   towards the corners. Neither takes a pointer. */
+:root[data-vapor]::after {
+  content: ''; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.14) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 120% 110% at 50% 50%, transparent 55%, rgba(0,0,0,0.55) 100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-vapor]::before {
+    content: ''; position: fixed; inset: 0; z-index: 2147482999; pointer-events: none;
+    background: rgba(255,111,30,0.025); animation: vap-hum 7s ease-in-out infinite;
+  }
+  @keyframes vap-hum { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+}
 </style>
 </head>
 <body>
@@ -11593,8 +11673,20 @@ const UI_THEMES = [
 const UI_MODE_BG = { dark: '#07080a', light: '#f6f8fa' };
 // Figure defaults from before this look; a figure still in them is treated as untouched.
 const UI_OLD_FIGURE = { stroke: '#b9f04f', bg: '#08080a' };
-let uiTheme = 0, uiMode = 'dark';
-const uiFigure = () => ({ stroke: uiMode === 'light' ? UI_THEMES[uiTheme].light : UI_THEMES[uiTheme].accent, bg: UI_MODE_BG[uiMode] });
+let uiTheme = 0, uiMode = 'dark', uiVapor = false;
+const UI_VAPOR_KEY = 'lissa-ui-vapor', UI_VAPOR_FIGURE = { stroke: '#ff6f1e', bg: '#080301' };
+const uiFigure = () => uiVapor ? { ...UI_VAPOR_FIGURE }
+  : ({ stroke: uiMode === 'light' ? UI_THEMES[uiTheme].light : UI_THEMES[uiTheme].accent, bg: UI_MODE_BG[uiMode] });
+// /vapor: the sodium-vapour LCD skin. It sits over the highlight and dark/light
+// (which are kept, and come back when it is turned off).
+function applyUiVapor(on, save) {
+  const prev = uiFigure();
+  uiVapor = !!on;
+  if (uiVapor) document.documentElement.dataset.vapor = ''; else delete document.documentElement.dataset.vapor;
+  if (save) uiFollowFigure(prev);
+  if (typeof drawWavePreview === 'function') drawWavePreview();
+  if (save) { try { localStorage.setItem(UI_VAPOR_KEY, uiVapor ? '1' : '0'); } catch (e) {} }
+}
 function uiFollowFigure(prev) {
   const now = uiFigure();
   const set = (id, from, to) => {
@@ -11646,6 +11738,7 @@ function cycleUiTheme() { applyUiTheme(uiTheme + 1, true); }
   try { localStorage.removeItem('lissa-ui-hue'); localStorage.removeItem('lissa.skin'); } catch (e) {}   // retired settings
   applyUiTheme(Math.max(0, saved), false);
   applyUiMode(mode, false);
+  try { if (localStorage.getItem(UI_VAPOR_KEY) === '1') applyUiVapor(true, false); } catch (e) {}
   // The figure starts in the dark Teal defaults (or the old Lime ones, from an
   // earlier visit); with another highlight or light mode saved, it follows.
   uiFollowFigure({ stroke: [UI_THEMES[0].accent, UI_OLD_FIGURE.stroke], bg: [UI_MODE_BG.dark, UI_OLD_FIGURE.bg] });
@@ -12110,6 +12203,7 @@ psInput.addEventListener('input', () => {
   if (!intro && psInput.value.trim().toLowerCase() === 'intro') { closeSearch(false); startIntro(); return; }
   if (/^\/?modes$/.test(psInput.value.trim().toLowerCase())) { closeSearch(false); toggleAdvModes(); return; }
   if (/^\/?automate$/.test(psInput.value.trim().toLowerCase())) { closeSearch(false); setAutomate(!autoOn, true); return; }
+  if (/^\/vapor$/.test(psInput.value.trim().toLowerCase())) { closeSearch(false); applyUiVapor(!uiVapor, true); return; }
   if (/^(theme|hue|interface colou?r)$/.test(psInput.value.trim().toLowerCase())) { closeSearch(false); cycleUiTheme(); return; }
   psSel = 0; psRender();
 });
