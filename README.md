@@ -13,8 +13,9 @@ The controls are split into five tabs.
 
 - **Shape** — geometry (lateral 2D/3D, currents (con-current or
   counter-current), rose, torus knot, waves/waterfall), per-axis amplitude and
-  frequency, damping and ratio presets. The waterfall has a flat and an
-  isometric view, and exports its lines as a wavetable for Ableton Live's
+  frequency, damping and ratio presets. The waterfall has flat, isometric and
+  circle views (Width and Recede set line length and lean separately; circle
+  rings grow outwards or inwards from the newest without crossing), and exports its lines as a wavetable for Ableton Live's
   Wavetable (mono WAV, 1024 samples per frame, one frame per line, up to 256).
   Switching from a 3D mode to a flat one puts the orbit back to its default.
 - **Sound** — waveforms, synthesis (FM/AM, sub oscillator),
