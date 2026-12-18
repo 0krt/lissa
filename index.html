@@ -2681,18 +2681,6 @@ input[type=range]::-moz-range-thumb {
             <label style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--label);cursor:pointer"><input type="checkbox" id="sync-hard" checked style="accent-color:var(--accent2);cursor:pointer">hard sync</label>
           </div>
         </div>
-
-        <div class="mod-group">
-          <div class="vel-row"><span class="vel-label">Unison</span></div>
-          <div class="param-row">
-            <div class="param-header"><label>Detune</label><span class="val" id="unison-detune-val">0.0¢</span></div>
-            <input type="range" id="unison-detune" min="0" max="50" step="0.5" value="0">
-          </div>
-          <div class="param-row">
-            <div class="param-header"><label>Mix</label><span class="val" id="unison-mix-val">0%</span></div>
-            <input type="range" id="unison-mix" min="0" max="1" step="0.01" value="0">
-          </div>
-        </div>
       </div>
 
       <div class="section" id="section-audio">
@@ -2762,6 +2750,27 @@ input[type=range]::-moz-range-thumb {
             Replaces the internal synth and is recorded with the video. For desktop audio, pick a loopback device (e.g. BlackHole).
           </div>
           <div id="ain-protocol-note" style="font-size:11px;color:var(--warn);margin-top:6px;line-height:1.55;display:none" role="status"></div>
+        </div>
+
+        <div class="subsection-label">Reverb</div>
+        <div class="param-row">
+          <div class="param-header"><label>Mix</label><span class="val" id="reverb-mix-val">off</span></div>
+          <input type="range" id="reverb-mix" min="0" max="1" step="0.01" value="0">
+        </div>
+        <div class="param-row">
+          <div class="param-header"><label>Decay</label><span class="val" id="reverb-decay-val">2.0 s</span></div>
+          <input type="range" id="reverb-decay" min="0.2" max="10" step="0.1" value="2">
+        </div>
+        <div class="param-row">
+          <div class="param-header"><label>Pre-delay</label><span class="val" id="reverb-predelay-val">20 ms</span></div>
+          <input type="range" id="reverb-predelay" min="0" max="0.25" step="0.005" value="0.02">
+        </div>
+        <div class="param-row">
+          <div class="param-header"><label>Tone</label><span class="val" id="reverb-tone-val">6.0 kHz</span></div>
+          <input type="range" id="reverb-tone" min="0" max="1" step="0.01" value="0.65">
+        </div>
+        <div class="info-text" data-info-label="reverb">
+          Audio only: the figure is drawn from the dry signal. Applies to the internal synth and the external input, and is recorded with the video. Tone is a low-pass on the reverb tail.
         </div>
       </div>
     </div>
@@ -3606,8 +3615,10 @@ let params = {
   wfWidth: 0.75,   // waterfall, flat / isometric: line length, as a share of the column (centred with the recede)
   wfDir: 0,        // waterfall, circle: 0 = newest innermost, older rings grow outwards; 1 = newest outermost, older rings grow inwards
   wfHole: 0.25,    // waterfall, circle: radius of the innermost ring, as a share of the outermost
-  unisonDetune: 0, // unison pair detune in cents (audio) / ghost drift rate (visual)
-  unisonMix: 0,    // unison pair level 0..1 (0 = off)
+  reverbMix: 0,        // reverb dry/wet 0..1 (0 = off; audio only)
+  reverbDecay: 2,      // reverb decay time in seconds (−60 dB)
+  reverbPreDelay: 0.02,// reverb pre-delay in seconds
+  reverbTone: 0.65,    // reverb tail low-pass 0..1 (see reverbToneHz)
   fmRef: 0,        // FM modulator frequency: 0 = ratio × each axis's own, 1 = × X's, 2 = × Y's
   amRef: 0,        // the same for AM
   damp: 0,         // harmonograph damping 0..1 (visual only): figure spirals inward
@@ -4178,9 +4189,7 @@ function drawLissajous(targetCtx, w, h, phase, resolution, zoom, noBg, resCap) {
   const mirrors = figureMirrors();
 
   // Transformed point i under mirror signs mx/my. zFlip renders the far face for
-  // the surface fill. k shifts the X axis ONLY (in samples) — that's what a detuned
-  // unison does: it slides X against Y, opening and closing the figure. Shifting
-  // both axes together would just retrace the same closed curve (invisible).
+  // the surface fill. k shifts the X axis ONLY (in samples), sliding X against Y.
   // The lift's depth is indexed with the SAME k as X: the two are one oscillator
   // seen in quadrature, so sliding one and not the other would buckle the cylinder.
   // Damping (harmonograph): the curve runs `laps` times round, shrinking as it
@@ -4266,12 +4275,12 @@ function drawLissajous(targetCtx, w, h, phase, resolution, zoom, noBg, resCap) {
     return;
   }
 
-  const drawFigure = (k) => {
+  const drawFigure = () => {
     for (const [mx, my] of mirrors) {
       if (!shaded) {
         targetCtx.beginPath();
         for (let i = 0; i <= total; i++) {
-          pt(i, k, mx, my, false);
+          pt(i, 0, mx, my, false);
           i === 0 ? targetCtx.moveTo(_P.x, _P.y) : targetCtx.lineTo(_P.x, _P.y);
         }
         targetCtx.stroke();
@@ -4280,7 +4289,7 @@ function drawLissajous(targetCtx, w, h, phase, resolution, zoom, noBg, resCap) {
       const bins = new Array(DEPTH_BINS);   // filled lazily: a shallow curve touches few
       let prevX = 0, prevY = 0, prevBin = -1;
       for (let i = 0; i <= total; i++) {
-        pt(i, k, mx, my, false);
+        pt(i, 0, mx, my, false);
         const x = _P.x, y = _P.y;
         if (i > 0) {
           // _Q.z is view depth, positive away from the viewer — so bin 0 is nearest.
@@ -4310,21 +4319,7 @@ function drawLissajous(targetCtx, w, h, phase, resolution, zoom, noBg, resCap) {
     }
   };
 
-  drawFigure(0);
-
-  // Unison ghosts — the visual body of the detuned pair: two copies whose X axis
-  // leads / lags by ±unisonOffsetCycles() of one X cycle. Separation grows with
-  // Detune and precesses over time, the visual analogue of audible beating; Mix
-  // alone already separates them slightly, so the doubling shows immediately.
-  if ((params.unisonMix || 0) > 0.01) {
-    const k = Math.round(unisonOffsetCycles() * resolution / cyclesX) % resolution;
-    if (k > 0) {
-      targetCtx.globalAlpha = Math.min(1, params.unisonMix * 0.55);
-      drawFigure(k);
-      drawFigure(resolution - k);
-      targetCtx.globalAlpha = 1;
-    }
-  }
+  drawFigure();
   if (dashOn) { targetCtx.setLineDash([]); targetCtx.lineWidth = lineWidth; }
 }
 // ── Advanced geometries (6–8): the point list ───────────────────────────────
@@ -4810,14 +4805,6 @@ let _figMemoPhase = NaN, _figMemoRes = -1;   // per-frame sample memo (see drawL
 let _figMemoLift = null;                     // ...and which depth mode built it
 let _figMemoYRes = -1;   // Y is independent of δ — its own key
 let _figMemoGeo = -1, _figMemoYGeo = -1;     // ...and the geometry each was built for
-let _unisonDrift = 0;           // unison ghost precession (cycles); advanced in render()
-// How far the unison ghosts sit from the main figure, in cycles. A small baseline
-// makes the doubling visible from Mix alone; Detune widens the separation and (via
-// _unisonDrift) makes the pair precess, the visual analogue of audible beating.
-function unisonOffsetCycles() {
-  const det = params.unisonDetune || 0;                 // 0..50 cents
-  return (0.015 + 0.2 * (det / 50) + _unisonDrift) % 1;
-}
 
 // The Dots ↔ Line control, shared by both views.
 //
@@ -6367,7 +6354,7 @@ function advanceMode4() {
 let _m4BufX = new Float64Array(0), _m4BufY = new Float64Array(0);
 
 // part: M4_ALL draws everything; M4_FIGURE draws only the curve (untraced figure,
-// unison ghosts, traced arc) so it can be sent through the trail layer; M4_CHROME
+// traced arc) so it can be sent through the trail layer; M4_CHROME
 // draws the diagram itself (separators, generator strips, projection lines, the
 // three moving dots), which must never trail — a smeared ruler is not a ruler.
 const M4_ALL = 0, M4_FIGURE = 1, M4_CHROME = 2;
@@ -6781,19 +6768,16 @@ function drawMode4(ctx, w, h, phase, noBg, zoom, part, resCap) {  // w,h are log
   }
 
   // ── Figure rendering — full visual pipeline (z / rotation axis / shear /
-  // mirrors / fill / unison ghosts), matching the main view. The strips stay
+  // mirrors / fill), matching the main view. The strips stay
   // raw waveforms; the figure box shows the transformed result.
   beginFigureXform(phase, false, rx / ry);
   const m4Mirrors = figureMirrors();
-  // Trace one full figure path under mirror signs mx/my. τOff shifts the HORIZONTAL
-  // axis only (the unison ghost): sliding both axes together would retrace the same
-  // closed curve, whereas leading/lagging one axis opens and closes the figure.
-  const m4Path = (τOff, mx, my, close, zFlip) => {
+  // Trace one full figure path under mirror signs mx/my.
+  const m4Path = (mx, my, close, zFlip) => {
     ctx.beginPath();
     for (let i = 0; i <= res; i++) {
       const τ = (i / res) * T;
-      let τh = τ + τOff; if (τh >= T) τh -= T;
-      figureXform(hAt(τh), vAt(τ), 0, zFlip);
+      figureXform(hAt(τ), vAt(τ), 0, zFlip);
       const xp = cx + rx * _Q.x * mx, yp = cy + ry * _Q.y * my;
       i === 0 ? ctx.moveTo(xp, yp) : ctx.lineTo(xp, yp);
     }
@@ -6808,20 +6792,7 @@ function drawMode4(ctx, w, h, phase, noBg, zoom, part, resCap) {  // w,h are log
   if (wantFigure) {
     ctx.strokeStyle = figPaint(ctx, w, h, Math.max(0, Math.min(1, params.untracedAlpha)));
     if (!m4Dash) ctx.lineWidth = lineWidth;
-    for (const [mx, my] of m4Mirrors) { m4Path(0, mx, my, false, false); ctx.stroke(); }
-  }
-
-  // Unison ghosts (± detune copies), dimmer than the untraced figure.
-  if (wantFigure && (params.unisonMix || 0) > 0.01) {
-    const gxy = gcd(fx, fy);
-    const τOff = ((unisonOffsetCycles() % 1) * T) / (fx / gxy * lapDiv());   // in X-cycles
-    if (τOff > 0.0001) {
-      ctx.strokeStyle = figPaint(ctx, w, h, Math.min(1, params.unisonMix * 0.4));
-      for (const [mx, my] of m4Mirrors) {
-        m4Path(τOff, mx, my, false, false); ctx.stroke();
-        m4Path(T - τOff, mx, my, false, false); ctx.stroke();
-      }
-    }
+    for (const [mx, my] of m4Mirrors) { m4Path(mx, my, false, false); ctx.stroke(); }
   }
 
   // RINGS: each generator's frequency sits in the top-left corner of its quadrant.
@@ -7060,9 +7031,6 @@ function render(now) {
   } else {
     phase = params.phase;
   }
-
-  // Frame-advance the unison ghost drift.
-  if ((params.unisonMix || 0) > 0.01) _unisonDrift = (_unisonDrift + (params.unisonDetune || 0) * 0.0008) % 1;
 
   if (m4Active() && animating) animPhase = (animPhase + 0.004 * animSpeed) % 2;
   const drawPhase = m4Active() ? (animating ? animPhase : params.phase) : phase;
@@ -7804,8 +7772,6 @@ const VEL_RANGES = {
   foldBias:  [-1, 1],
   crushBits: [1, 16],
   crushRate: [0, 1],
-  unisonDetune: [0, 50],
-  unisonMix: [0, 1],
   guiLayers: [2, 48],
   guiTwist:  [0, 1],
   guiShrink: [0, 0.5],
@@ -7863,8 +7829,10 @@ const PARAM_UI = {
   foldBias:  { slider: 'fold-bias',  disp: 'fold-bias-val',  fmt: v => v.toFixed(2) },
   crushBits: { slider: 'crush-bits', disp: 'crush-bits-val', fmt: v => (v >= 15.5 ? 'off' : v.toFixed(1) + ' bit') },
   crushRate: { slider: 'crush-rate', disp: 'crush-rate-val', fmt: v => (v < 0.005 ? 'off' : Math.round(v*100) + '%') },
-  unisonDetune: { slider: 'unison-detune', disp: 'unison-detune-val', fmt: v => v.toFixed(1) + '¢' },
-  unisonMix: { slider: 'unison-mix', disp: 'unison-mix-val', fmt: v => Math.round(v*100) + '%' },
+  reverbMix:      { slider: 'reverb-mix',      disp: 'reverb-mix-val',      fmt: fmtReverbMix },
+  reverbDecay:    { slider: 'reverb-decay',    disp: 'reverb-decay-val',    fmt: fmtReverbDecay },
+  reverbPreDelay: { slider: 'reverb-predelay', disp: 'reverb-predelay-val', fmt: fmtReverbPreDelay },
+  reverbTone:     { slider: 'reverb-tone',     disp: 'reverb-tone-val',     fmt: fmtReverbTone },
   damp:      { slider: 'damp',       disp: 'damp-val',       fmt: fmtDamp },
   trailAmt:  { slider: 'trail-amt',  disp: 'trail-amt-val',  fmt: v => (v < 0.01 ? 'off' : Math.round(v*100) + '%') },
   az:        { slider: 'az',         disp: 'az-val',         fmt: v => Math.round(v*100) + '%' },
@@ -7927,7 +7895,7 @@ function lfoSet(key, v) {
 // smoothly and are on the list.
 let LFO_TARGET_OPTIONS = [];   // filled by completeVelRanges(), below MAP_TARGETS
 // Keys whose modulation requires rebuilding the periodic wavetable (noise and the
-// unison pair are live audio nodes tracked in pwTick, so they're excluded here).
+// reverb are live audio nodes tracked in pwTick, so they're excluded here).
 const LFO_SYNTH_KEYS = ['fmAmount','fmRatio','crossFm','ringAmt','fbAmt','shapeAmt','syncAmt','foldDrive','foldBias','crushBits','crushRate','amAmt','amRatio','filterCutoff','filterQ','waveX','waveY','noiseAmt','warp','fmRef','amRef']
   .concat(AXIS_GROUPS.map(([k]) => k));
 
@@ -8149,9 +8117,11 @@ function renderLFOTargets(lfo) {
 let audioCtx = null;
 let oscX = null, oscY = null;
 let panX = null, panY = null;
-let oscX2 = null, oscY2 = null;                 // unison pair (detuned ± cents)
 let audioDiv = 1;                               // main cycles per wavetable cycle (see lapDiv)
-let unisonGainX = null, unisonGainY = null;     // unison level (params.unisonMix)
+// Reverb (audio only): recordBus → revDry ─────────────────────────→ masterGain
+//                      recordBus → revPre → revConv → revTone → revWet ↗
+let revDry = null, revWet = null, revPre = null, revConv = null, revTone = null;
+let revBuiltDecay = 0, revBuiltAt = 0;
 let masterGain = null;
 let noiseGain = null, noiseSrc = null;
 const NOISE_SCALE = 4;  // maps noiseAmt 0..0.1 to a sensible audio level (0..0.4)
@@ -8159,32 +8129,32 @@ let synthTrim = null;    // mono headroom: two centred voices would otherwise su
 let outLimiter = null;   // a fast limiter in front of the speakers and the recorder
 
 // ── Voices ───────────────────────────────────────────────────────────────────
-// A voice is two OscillatorNodes that share one frequency and one detune input
-// (ConstantSourceNodes wired into both), started on the same sample, so they run
+// A voice is two OscillatorNodes that share one frequency input
+// (a ConstantSourceNode wired into both), started on the same sample, so they run
 // in exact phase. A new wavetable goes onto the silent one and the two crossfade
 // over PW_XFADE. Swapping the table on a sounding oscillator jumps the waveform
 // mid-cycle, which is the click heard while dragging any synthesis control.
-// The object keeps the OscillatorNode calls the engine uses: frequency, detune,
+// The object keeps the OscillatorNode calls the engine uses: frequency,
 // connect, start, stop, setPeriodicWave.
 const PW_XFADE = 0.025;
 function makeVoice(ctx) {
-  const freq = ctx.createConstantSource(), det = ctx.createConstantSource();
-  freq.offset.value = 0; det.offset.value = 0;
+  const freq = ctx.createConstantSource();
+  freq.offset.value = 0;
   const out = ctx.createGain();
   const osc = [ctx.createOscillator(), ctx.createOscillator()];
   const g = [ctx.createGain(), ctx.createGain()];
   osc.forEach((o, i) => {
-    o.frequency.value = 0; o.detune.value = 0;
-    freq.connect(o.frequency); det.connect(o.detune);
+    o.frequency.value = 0;
+    freq.connect(o.frequency);
     o.connect(g[i]); g[i].connect(out);
     g[i].gain.value = i ? 0 : 1;
   });
   let cur = 0, busyUntil = 0, pending = null;
   const v = {
-    frequency: freq.offset, detune: det.offset, out,
+    frequency: freq.offset, out,
     connect(node) { out.connect(node); },
-    start() { const t = ctx.currentTime + 0.01; freq.start(t); det.start(t); osc[0].start(t); osc[1].start(t); },
-    stop() { [osc[0], osc[1], freq, det].forEach(n => { try { n.stop(); } catch (e) {} }); },
+    start() { const t = ctx.currentTime + 0.01; freq.start(t); osc[0].start(t); osc[1].start(t); },
+    stop() { [osc[0], osc[1], freq].forEach(n => { try { n.stop(); } catch (e) {} }); },
     // immediate: put the table on both at once (start-up, or a change of period
     // where the old table would play at the wrong pitch during a fade).
     setPeriodicWave(pw, immediate) {
@@ -8207,8 +8177,8 @@ let audioStereo = true;  // true = X→L / Y→R, false = X+Y summed to mono
 
 // ── Internal / external input routing ────────────────────────────────────────
 // internalGain sums the synth (oscillators + noise); externalGain sums a captured
-// device. Both are pure 0/1 source switches into recordBus (fixed unity) → masterGain
-// (Volume), which then splits into the record tap (recFadeGain → recDest) and the
+// device. Both are pure 0/1 source switches into recordBus (fixed unity) → reverb
+// (dry + wet) → masterGain (Volume), which then splits into the record tap (recFadeGain → recDest) and the
 // speaker path (monitorGain → destination). Volume therefore shapes the recording as
 // well as the speakers; Monitor level and mute sit past the tap and shape the
 // speakers alone, so a recording can be made in silence.
@@ -8308,13 +8278,13 @@ function startAudio() {
   masterGain.gain.value = 0;
   masterGain.gain.setTargetAtTime(vol, audioCtx.currentTime, 0.02);
 
-  // Speaker path: recordBus → masterGain(Volume) → monitorGain(monitor level × mute)
+  // Speaker path: recordBus → reverb → masterGain(Volume) → monitorGain(monitor level × mute)
   // → speakers. (The multimode filter is applied in the waveform/wavetable itself,
   // not as an output node.)
   monitorGain = audioCtx.createGain();
   monitorGain.gain.value = monitorLevel();
   monitorGain.connect(audioCtx.destination);
-  // A limiter after Volume: a hot patch (fold + unison + noise at full volume)
+  // A limiter after Volume: a hot patch (fold + reverb + noise at full volume)
   // is held just under full scale instead of hard-clipping in the output.
   outLimiter = audioCtx.createDynamicsCompressor();
   outLimiter.threshold.value = -2;
@@ -8325,7 +8295,7 @@ function startAudio() {
   masterGain.connect(outLimiter);
   outLimiter.connect(monitorGain);
 
-  // Record path: recordBus → masterGain(Volume) → recFadeGain → recDest. The tap
+  // Record path: recordBus → reverb → masterGain(Volume) → recFadeGain → recDest. The tap
   // is AFTER Volume, so what you set is what the video gets; it stays BEFORE the
   // monitor level and mute, so silencing the speakers still records normally.
   recDest = audioCtx.createMediaStreamDestination();
@@ -8334,7 +8304,7 @@ function startAudio() {
   recFadeGain.connect(recDest);
   recordBus = audioCtx.createGain();
   recordBus.gain.value = 1;
-  recordBus.connect(masterGain);
+  buildReverb();
   outLimiter.connect(recFadeGain);
 
   // Source buses. internalGain carries the synth; externalGain carries the device.
@@ -8386,27 +8356,6 @@ function startAudio() {
   oscY.connect(eqGainY);
   oscY.start();
 
-  // Unison pair: same wavetables, detuned ±unisonDetune cents (X up, Y down for
-  // width), mixed in via unisonGain (0 = silent; runs permanently so there is never
-  // a node start/stop pop when the mix comes up).
-  unisonGainX = audioCtx.createGain();
-  unisonGainY = audioCtx.createGain();
-  // The pair and the main voice share the axis's level, so mixing the pair in
-  // thickens the sound without making it louder (see unisonLevels).
-  { const [m, u] = unisonLevels(); unisonGainX.gain.value = unisonGainY.gain.value = u; oscX.out.gain.value = oscY.out.gain.value = m; }
-  unisonGainX.connect(eqGainX);   // the pair shares its axis's weighting
-  unisonGainY.connect(eqGainY);
-  oscX2 = makeVoice(audioCtx);
-  oscX2.frequency.value = params.fx * baseFreq / audioDiv;
-  oscX2.detune.value = params.unisonDetune || 0;
-  oscX2.connect(unisonGainX);
-  oscX2.start();
-  oscY2 = makeVoice(audioCtx);
-  oscY2.frequency.value = params.fy * baseFreq / audioDiv;
-  oscY2.detune.value = -(params.unisonDetune || 0);
-  oscY2.connect(unisonGainY);
-  oscY2.start();
-
   // White-noise source (level follows params.noiseAmt, updated each frame).
   noiseGain = audioCtx.createGain();
   noiseGain.gain.value = Math.max(0, params.noiseAmt) * NOISE_SCALE;
@@ -8442,9 +8391,7 @@ function stopAudio() {
   }
   if (oscX) { try { oscX.stop(); } catch(e) {} oscX = null; }
   if (oscY) { try { oscY.stop(); } catch(e) {} oscY = null; }
-  if (oscX2) { try { oscX2.stop(); } catch(e) {} oscX2 = null; }
-  if (oscY2) { try { oscY2.stop(); } catch(e) {} oscY2 = null; }
-  unisonGainX = unisonGainY = null;
+  revDry = revWet = revPre = revConv = revTone = null; revBuiltDecay = 0;
   eqGainX = eqGainY = null; recFadeGain = null;
   if (noiseSrc) { try { noiseSrc.stop(); } catch(e) {} noiseSrc = null; }
   noiseGain = null;
@@ -8472,31 +8419,72 @@ function syncAudioParams() {
   const d = audioDiv;
   oscX.frequency.setTargetAtTime(fxHz / d, t, 0.02);
   oscY.frequency.setTargetAtTime(fyHz / d, t, 0.02);
-  if (oscX2) oscX2.frequency.setTargetAtTime(fxHz / d, t, 0.02);
-  if (oscY2) oscY2.frequency.setTargetAtTime(fyHz / d, t, 0.02);
   // Oscillators always carry a PeriodicWave (rebuilt via pwTick when dirty);
   // frequency changes here don't require a wave rebuild.
 }
 
-// [main, pair] levels for a unison mix: the two always add up to 1, so the
-// pair fattens the sound at a constant peak level instead of doubling it.
-function unisonLevels() {
-  const mix = Math.max(0, Math.min(1, params.unisonMix || 0));
-  return [1 / (1 + mix), mix / (1 + mix)];
+// ── Reverb ──────────────────────────────────────────────────────────────────
+// A convolution reverb on a synthetic impulse: decorrelated stereo noise under an
+// exponential envelope that falls 60 dB over the Decay time. It only touches the
+// audio graph; the figure is drawn from the dry wavetables.
+// Function declarations, not consts: PARAM_UI (further up) takes the formatters at load.
+function reverbToneHz(v) { return 800 * Math.pow(22.5, Math.max(0, Math.min(1, v))); }   // 800 Hz … 18 kHz
+function fmtReverbMix(v) { return v < 0.005 ? 'off' : Math.round(v * 100) + '%'; }
+function fmtReverbDecay(v) { return v.toFixed(1) + ' s'; }
+function fmtReverbPreDelay(v) { return Math.round(v * 1000) + ' ms'; }
+function fmtReverbTone(v) { const hz = reverbToneHz(v); return hz >= 1000 ? (hz / 1000).toFixed(1) + ' kHz' : Math.round(hz) + ' Hz'; }
+// Equal-power dry/wet, so the overall loudness holds steady across the Mix range.
+function reverbLevels() { const m = Math.max(0, Math.min(1, params.reverbMix || 0)); return [Math.cos(m * Math.PI / 2), Math.sin(m * Math.PI / 2)]; }
+
+function reverbImpulse(ctx, decay) {
+  const sr = ctx.sampleRate, len = Math.max(1, Math.round(sr * decay));
+  const buf = ctx.createBuffer(2, len, sr);
+  const k = Math.log(1000) / decay;           // e^(−k·decay) = −60 dB
+  const fadeIn = Math.round(sr * 0.004);      // soften the first sample's click
+  for (let c = 0; c < 2; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < len; i++) {
+      const env = Math.exp(-k * i / sr) * (i < fadeIn ? i / fadeIn : 1);
+      d[i] = (Math.random() * 2 - 1) * env;
+    }
+  }
+  return buf;
 }
-// Push the unison mix / detune params onto the live nodes (called from the UI
-// handlers and each pwTick so LFO/MIDI modulation tracks too).
-function applyUnisonAudio() {
-  if (!audioCtx || !oscX2) return;
+
+// Called from startAudio once recordBus and masterGain exist.
+function buildReverb() {
+  const [dry, wet] = reverbLevels();
+  revDry = audioCtx.createGain(); revDry.gain.value = dry;
+  revWet = audioCtx.createGain(); revWet.gain.value = wet;
+  revPre = audioCtx.createDelay(0.5); revPre.delayTime.value = params.reverbPreDelay || 0;
+  revConv = audioCtx.createConvolver();
+  revBuiltDecay = params.reverbDecay || 2;
+  revConv.buffer = reverbImpulse(audioCtx, revBuiltDecay);
+  revBuiltAt = performance.now();
+  revTone = audioCtx.createBiquadFilter();
+  revTone.type = 'lowpass'; revTone.Q.value = 0.5;
+  revTone.frequency.value = reverbToneHz(params.reverbTone ?? 0.65);
+  recordBus.connect(revDry); revDry.connect(masterGain);
+  recordBus.connect(revPre); revPre.connect(revConv); revConv.connect(revTone); revTone.connect(revWet); revWet.connect(masterGain);
+}
+
+// Push the reverb params onto the live nodes (UI handlers and every pwTick, so
+// LFO/MIDI modulation tracks). A new Decay means a new impulse; that rebuild is
+// throttled so a modulated Decay doesn't regenerate seconds of noise every frame.
+function applyReverbAudio() {
+  if (!audioCtx || !revConv) return;
   const t = audioCtx.currentTime;
-  const det = params.unisonDetune || 0;
-  const [m, u] = unisonLevels();
-  unisonGainX.gain.setTargetAtTime(u, t, 0.03);
-  unisonGainY.gain.setTargetAtTime(u, t, 0.03);
-  oscX.out.gain.setTargetAtTime(m, t, 0.03);
-  oscY.out.gain.setTargetAtTime(m, t, 0.03);
-  oscX2.detune.setTargetAtTime(det, t, 0.03);
-  oscY2.detune.setTargetAtTime(-det, t, 0.03);
+  const [dry, wet] = reverbLevels();
+  revDry.gain.setTargetAtTime(dry, t, 0.03);
+  revWet.gain.setTargetAtTime(wet, t, 0.03);
+  revPre.delayTime.setTargetAtTime(Math.max(0, Math.min(0.5, params.reverbPreDelay || 0)), t, 0.03);
+  revTone.frequency.setTargetAtTime(reverbToneHz(params.reverbTone ?? 0.65), t, 0.03);
+  const decay = Math.max(0.2, Math.min(10, params.reverbDecay || 2));
+  const now = performance.now();
+  if (Math.abs(decay - revBuiltDecay) > 0.02 && now - revBuiltAt > 250) {
+    revBuiltDecay = decay; revBuiltAt = now;
+    revConv.buffer = reverbImpulse(audioCtx, decay);
+  }
 }
 
 document.getElementById('audio-enable').addEventListener('change', e => {
@@ -9300,16 +9288,18 @@ document.querySelectorAll('.wave-btn[data-m4rot]').forEach(btn => {
   btn.addEventListener('click', () => { const v = parseInt(btn.dataset.m4rot); setM4Rotate(v === 2 ? 2 : v === 1); });
 });
 
-// Unison: params + push straight onto the live oscillator pair.
-const UNISON_SLIDERS = [
-  ['unison-detune', 'unisonDetune', v => v.toFixed(1) + '¢'],
-  ['unison-mix',    'unisonMix',    v => Math.round(v * 100) + '%'],
+// Reverb: params + push straight onto the live nodes.
+const REVERB_SLIDERS = [
+  ['reverb-mix',      'reverbMix',      fmtReverbMix],
+  ['reverb-decay',    'reverbDecay',    fmtReverbDecay],
+  ['reverb-predelay', 'reverbPreDelay', fmtReverbPreDelay],
+  ['reverb-tone',     'reverbTone',     fmtReverbTone],
 ];
-UNISON_SLIDERS.forEach(([id, key, fmt]) => {
+REVERB_SLIDERS.forEach(([id, key, fmt]) => {
   document.getElementById(id).addEventListener('input', e => {
     params[key] = parseFloat(e.target.value);
     document.getElementById(id + '-val').textContent = fmt(params[key]);
-    applyUnisonAudio();
+    applyReverbAudio();
   });
 });
 document.getElementById('phase-modulators').addEventListener('change', e => {
@@ -10049,8 +10039,10 @@ const MAP_TARGETS = {
   foldMode:  { label:'Fold Mode',     min:0,    max:1,   step:1,    apply:v => setFoldMode(v) },
   crushBits: { label:'Crush Bits',    min:1,    max:16,             apply:_synthApply('crushBits','crush-bits','crush-bits-val',fmtBits) },
   crushRate: { label:'Decimate',      min:0,    max:1,              apply:_synthApply('crushRate','crush-rate','crush-rate-val',fmtDecimate) },
-  unisonDetune: { label:'Unison Detune', min:0, max:50,             apply:v => { setSliderParam('unisonDetune','unison-detune','unison-detune-val',x=>x.toFixed(1)+'¢',v); applyUnisonAudio(); } },
-  unisonMix: { label:'Unison Mix',    min:0,    max:1,              apply:v => { setSliderParam('unisonMix','unison-mix','unison-mix-val',x=>Math.round(x*100)+'%',v); applyUnisonAudio(); } },
+  reverbMix:      { label:'Reverb Mix',       min:0,   max:1,     apply:v => { setSliderParam('reverbMix','reverb-mix','reverb-mix-val',fmtReverbMix,v); applyReverbAudio(); } },
+  reverbDecay:    { label:'Reverb Decay',     min:0.2, max:10,    apply:v => { setSliderParam('reverbDecay','reverb-decay','reverb-decay-val',fmtReverbDecay,v); applyReverbAudio(); } },
+  reverbPreDelay: { label:'Reverb Pre-delay', min:0,   max:0.25,  apply:v => { setSliderParam('reverbPreDelay','reverb-predelay','reverb-predelay-val',fmtReverbPreDelay,v); applyReverbAudio(); } },
+  reverbTone:     { label:'Reverb Tone',      min:0,   max:1,     apply:v => { setSliderParam('reverbTone','reverb-tone','reverb-tone-val',fmtReverbTone,v); applyReverbAudio(); } },
 
   trailAmt:  { label:'Trail',         min:0,    max:0.97,           apply:v => setSliderParam('trailAmt','trail-amt','trail-amt-val',x=>(x<0.01?'off':Math.round(x*100)+'%'),v) },
   geometry:  { label:'Geometry',       min:0,    max:5,   step:1,    apply:v => { const was = figGeometry(); setGeometry(v); if (figGeometry() !== was) resetFlatOrientation(); } },
@@ -10126,9 +10118,9 @@ const TARGET_CATEGORIES = [
                  'crossFm', 'ringAmt', 'crossAxis', 'shapeMode', 'shapeAmt', 'shapeAxis', 'fbAmt', 'fbAxis',
                  'warpMode', 'warp', 'foldMode', 'foldDrive', 'foldBias', 'warpAxis', 'crushBits', 'crushRate', 'crushAxis',
                  'noiseAmt', 'noiseAxis', 'filterCutoff', 'filterQ', 'filterAxis',
-                 'syncAmt', 'syncAxis', 'unisonDetune', 'unisonMix']],
+                 'syncAmt', 'syncAxis']],
   ['Frequency', ['geometry', 'ax', 'fx', 'ay', 'fy', 'visualSwap', 'damp', 'preset']],
-  ['Audio',     ['volume']],
+  ['Audio',     ['volume', 'reverbMix', 'reverbDecay', 'reverbPreDelay', 'reverbTone']],
   ['Figure',    ['hue', 'sat', 'light', 'gradOn', 'gradHue', 'gradSat', 'gradLight', 'gradAngle', 'lineWidth', 'dotsLine', 'mirrorMode',
                  'trailMode', 'trailAmt', 'trailCount', 'trailSpacing',
                  'phase', 'animatePhase', 'animSpeed', 'constructionView', 'm4Rotate']],
@@ -10196,7 +10188,7 @@ const MAP_DEFAULTS = {
   syncAmt:1, foldDrive:1, amAmt:0, amRatio:2, noiseAmt:0, waveX:0, waveY:0,
   crossFm:0, ringAmt:0, fbAmt:0, foldBias:0, crushBits:16, crushRate:0,
   shapeMode:0, warpMode:0, foldMode:0, guiLayers:24, guiTwist:0.08, guiShrink:0.15,
-  unisonDetune:0, unisonMix:0, fmRef:0, amRef:0, damp:0,
+  reverbMix:0, reverbDecay:2, reverbPreDelay:0.02, reverbTone:0.65, fmRef:0, amRef:0, damp:0,
   geometry:0, trailAmt:0, trailMode:0, trailCount:4, trailSpacing:0.08, mirrorMode:0, m4Rotate:1, az:0,
   lfo0Rate:0.5, lfo0Depth:0.5, lfo1Rate:1.0, lfo1Depth:0.5,
   hue:79, sat:84, light:66, lineWidth:1.5, phase:0.5, animSpeed:1, volume:0.5,
@@ -10644,8 +10636,6 @@ function applyPeriodicWave(immediate) {
     const axisDiffers = syncDiffers || fmDiffers || amDiffers || morphDiffers || aimed;
     const pwY = (waveTypeY === waveTypeX && !axisDiffers) ? pwX : buildPeriodicWave(waveTypeY, 'y');
     if (pwY) oscY.setPeriodicWave(pwY, immediate);
-    if (pwX && oscX2) oscX2.setPeriodicWave(pwX, immediate);
-    if (pwY && oscY2) oscY2.setPeriodicWave(pwY, immediate);
   } catch (e) { /* osc may have stopped */ }
 }
 
@@ -10667,14 +10657,14 @@ function schedulePeriodicWaveUpdate() { pwDirty = true; }
 // timbre tracks LFO modulation too. Rebuilds only when something changed.
 function pwTick(now) {
   if (!audioEnabled || !oscX || !oscY) return;
+  applyReverbAudio();   // reverb serves the external input too, so before the early return
   // External mode: the synth bus is fully muted, so skip the PeriodicWave DFT
   // rebuilds (main-thread ms per frame) and wave swaps (audio-thread work) — they
   // can crackle live input monitoring for zero audible benefit. Mark dirty so the
   // wave rebuilds once when switching back to internal.
   if (inputMode === 'external') { pwDirty = true; return; }
-  // Track the (possibly LFO/MIDI-modulated) noise amount + unison in real time.
+  // Track the (possibly LFO/MIDI-modulated) noise amount in real time.
   if (noiseGain) noiseGain.gain.setTargetAtTime(Math.max(0, params.noiseAmt) * NOISE_SCALE, audioCtx.currentTime, 0.03);
-  applyUnisonAudio();
   // Sub on/off or octave change: the wavetable's period changes, so the
   // oscillator frequencies and the wave must switch in the same frame.
   if (lapDiv() !== audioDiv) {
@@ -10682,14 +10672,12 @@ function pwTick(now) {
     const t = audioCtx.currentTime, d = audioDiv;
     oscX.frequency.setValueAtTime(params.fx * baseFreq / d, t);
     oscY.frequency.setValueAtTime(params.fy * baseFreq / d, t);
-    if (oscX2) oscX2.frequency.setValueAtTime(params.fx * baseFreq / d, t);
-    if (oscY2) oscY2.frequency.setValueAtTime(params.fy * baseFreq / d, t);
     _lastPwBuild = now; pwDirty = false;
     applyPeriodicWave(true);
     return;
   }
   // A table that arrived mid-crossfade goes on as soon as that fade is over.
-  [oscX, oscY, oscX2, oscY2].forEach(v => v && v.flush());
+  [oscX, oscY].forEach(v => v && v.flush());
   const continuous = lfoHasSynthTargets();
   if ((pwDirty || continuous) && now - _lastPwBuild >= PW_MIN_INTERVAL) {
     _lastPwBuild = now;
@@ -10768,7 +10756,7 @@ function refreshAllControls() {
   setS('filter-res', params.filterQ, 'filter-res-val', v => v.toFixed(1));
   setS('dots-line', params.dotsLine ?? 1, 'dots-line-val', fmtDotSpacing);
   VISUAL_SLIDERS.forEach(([id, key, fmt]) => setS(id, params[key] ?? 0, id + '-val', fmt));
-  UNISON_SLIDERS.forEach(([id, key, fmt]) => setS(id, params[key] ?? 0, id + '-val', fmt));
+  REVERB_SLIDERS.forEach(([id, key, fmt]) => setS(id, params[key] ?? PARAM_DEFAULTS[key], id + '-val', fmt));
   // A patch drawn in an advanced geometry reveals them, so its controls are visible.
   if ((params.geometry ?? 0) >= GEO_ADV0 && !advModes) setAdvModes(true);
   refreshAdvControls();
@@ -10792,7 +10780,7 @@ function refreshAllControls() {
   document.getElementById('show-shadow').checked = !!params.showShadow;
   setM4Rotate(params.m4Rings ? 2 : !!params.m4Rotate);
   setS('map-slew', mapSlewTau, 'map-slew-val', fmtSlew);
-  applyUnisonAudio();
+  applyReverbAudio();
   document.getElementById('phase-modulators').checked = phaseModulators;
   document.getElementById('audio-vol').value = (params.volume !== undefined ? params.volume : parseFloat(document.getElementById('audio-vol').value));
   document.getElementById('midi-note-display').textContent = fmtHz(baseFreq);
@@ -12013,7 +12001,7 @@ function buildSynthReadout() {
     ['noise', `${P.noiseAmt.toFixed(3)} ${ax('noiseAxis')}`, P.noiseAmt > 0],
     ['filt',  `${FILTER_TAG[filterType] || filterType} ${fmtCutoff(P.filterCutoff)} Q${P.filterQ.toFixed(1)} ${ax('filterAxis')}`, filterIsOn()],
     ['sync',  `${P.syncAmt.toFixed(2)} ${syncHard ? 'hard' : 'soft'} ${ax('syncAxis')}`, Math.abs(P.syncAmt - 1) > 1e-3],
-    ['uni',   `${P.unisonDetune.toFixed(1)}¢ mix ${Math.round(P.unisonMix * 100)}%`, P.unisonMix > 0],
+    ['verb',  `${fmtReverbMix(P.reverbMix)} ${fmtReverbDecay(P.reverbDecay)} pre ${fmtReverbPreDelay(P.reverbPreDelay)} tone ${fmtReverbTone(P.reverbTone)}`, P.reverbMix >= 0.005],
     ['damp',  `${fmtDamp(P.damp || 0)} (visual)`, (P.damp || 0) > 0.0005],
   ];
   lfos.forEach(l => {
@@ -12128,7 +12116,8 @@ const TARGET_CONTROL = {
   shapeMode: '[data-shapemode]', warpMode: '[data-warpmode]', foldMode: '[data-foldmode]',
   guiLayers: 'gui-layers', guiTwist: 'gui-twist', guiShrink: 'gui-shrink',
   crushBits: 'crush-bits', crushRate: 'crush-rate', noiseAmt: 'noise-amt', filterCutoff: 'filter-freq', filterQ: 'filter-res',
-  syncAmt: 'sync-amt', unisonDetune: 'unison-detune', unisonMix: 'unison-mix', volume: 'audio-vol',
+  syncAmt: 'sync-amt', volume: 'audio-vol',
+  reverbMix: 'reverb-mix', reverbDecay: 'reverb-decay', reverbPreDelay: 'reverb-predelay', reverbTone: 'reverb-tone',
   fmRef: '[data-modref="fm"]', amRef: '[data-modref="am"]', damp: 'damp',
   hue: 'hsl-h', sat: 'hsl-s', light: 'hsl-l', lineWidth: 'line-width', dotsLine: 'dots-line',
   mirrorMode: '[data-mirror]', trailMode: '[data-trailmode]', trailAmt: 'trail-amt',
@@ -12204,7 +12193,8 @@ const SEARCH_SYNONYMS = {
   bend: 'warp', glow: 'trail', afterglow: 'trail', persistence: 'trail', pitch: 'frequency', ratio: 'frequency',
   distort: 'waveshape', saturate: 'waveshape', clip: 'waveshape', rectify: 'waveshape', chebyshev: 'waveshape',
   asymmetric: 'waveshape', power: 'waveshape', wrap: 'fold', knee: 'warp', 'phase distortion': 'warp', color: 'colour', rotate: 'tilt', orbit: 'tilt', speed: 'speed',
-  width: 'width', thickness: 'width', lowpass: 'filter', cutoff: 'cutoff', resonance: 'reso', detune: 'detune',
+  width: 'width', thickness: 'width', lowpass: 'filter', cutoff: 'cutoff', resonance: 'reso',
+  room: 'reverb', space: 'reverb', ambience: 'reverb', hall: 'reverb', echo: 'reverb',
   record: 'record', video: 'video', midi: 'midi', cc: 'cc', mirror: 'mirror', kaleidoscope: 'mirror', symmetry: 'mirror',
 };
 let searchIndex = null;
@@ -12814,7 +12804,7 @@ const READOUT_KEYS = {
   am: ['amAmt', 'amRatio', 'amRef', 'amAxis'], fm: ['fmAmount', 'fmRatio', 'fmRef', 'fmAxis'], cross: ['crossFm', 'ringAmt', 'crossAxis'],
   shape: ['shapeMode', 'shapeAmt', 'shapeAxis'], fb: ['fbAmt', 'fbAxis'], warp: ['warpMode', 'warp', 'foldMode', 'foldDrive', 'foldBias', 'warpAxis'],
   crush: ['crushBits', 'crushRate', 'crushAxis'], noise: ['noiseAmt', 'noiseAxis'], filt: ['filterCutoff', 'filterQ', 'filterAxis'],
-  sync: ['syncAmt', 'syncAxis'], damp: ['damp'], uni: ['unisonDetune', 'unisonMix'], lfo1: ['lfo0Rate', 'lfo0Depth'], lfo2: ['lfo1Rate', 'lfo1Depth'],
+  sync: ['syncAmt', 'syncAxis'], damp: ['damp'], verb: ['reverbMix', 'reverbDecay', 'reverbPreDelay', 'reverbTone'], lfo1: ['lfo0Rate', 'lfo0Depth'], lfo2: ['lfo1Rate', 'lfo1Depth'],
 };
 let roOpen = null;
 const roPop = document.getElementById('ro-pop');
@@ -13249,11 +13239,6 @@ const INTRO_LEVELS = [
     reveal: () => [introGroup('syncAxis')],
     snap: ['syncAmt', 'syncAxis'],
     check: () => Math.min(1, Math.abs((params.syncAmt ?? 1) - 1) / 0.4) },
-  { id: 'unison', title: 'Unison',
-    text: 'Unison adds a slightly detuned copy: the figure opens, closes and slowly turns. Mix past 0.4, then some Detune.',
-    reveal: () => [introRow('#unison-mix').closest('.mod-group')],
-    snap: ['unisonDetune', 'unisonMix'],
-    check: () => Math.min(1, (params.unisonMix || 0) / 0.4) * 0.5 + Math.min(1, (params.unisonDetune || 0) / 5) * 0.5 },
   { id: 'look', title: 'Paint',
     text: `Drawing never touches the sound. Turn the hue to <span class="ic-swatch" style="background:hsl(${INTRO_HUE},84%,66%)"></span>, then give the line a long afterglow.`,
     reveal: () => [introRow('#hsl-h'), document.getElementById('trail-amt-row')],
