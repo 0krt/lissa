@@ -3192,6 +3192,66 @@ input[type=range]::-moz-range-thumb {
         </div>
       </div>
 
+      <div class="section" id="section-momentary">
+        <div class="section-label">Momentary</div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="mom-on">
+          <label for="mom-on">Momentary mode</label>
+        </div>
+        <div class="info-text" data-info-label="momentary mode">
+          Sound and figure only appear while a note is held. Keys <strong>1</strong>–<strong>9</strong> and <strong>0</strong> play the first ten ratio presets; MIDI notes from the note input play too. While this is on, the number keys play instead of loading session pads (Shift + number still stores a pad).
+        </div>
+        <div class="subsection-label">Sound envelope</div>
+        <div class="param-row">
+          <div class="param-header"><label>Attack</label><span class="val" id="mom-sa-val">10 ms</span></div>
+          <input type="range" id="mom-sa" min="0" max="5" step="0.005" value="0.01">
+        </div>
+        <div class="param-row">
+          <div class="param-header"><label>Decay</label><span class="val" id="mom-sd-val">300 ms</span></div>
+          <input type="range" id="mom-sd" min="0" max="5" step="0.01" value="0.3">
+        </div>
+        <div class="param-row">
+          <div class="param-header"><label>Sustain</label><span class="val" id="mom-ss-val">70%</span></div>
+          <input type="range" id="mom-ss" min="0" max="1" step="0.01" value="0.7">
+        </div>
+        <div class="param-row">
+          <div class="param-header"><label>Release</label><span class="val" id="mom-sr-val">600 ms</span></div>
+          <input type="range" id="mom-sr" min="0" max="10" step="0.01" value="0.6">
+        </div>
+        <div class="param-row">
+          <div class="param-header"><label>Range</label><span class="val" id="mom-srange-val">100%</span></div>
+          <input type="range" id="mom-srange" min="0" max="1" step="0.01" value="1">
+        </div>
+        <div class="subsection-label">Visual envelope</div>
+        <div class="param-row">
+          <div class="param-header"><label>Attack</label><span class="val" id="mom-va-val">20 ms</span></div>
+          <input type="range" id="mom-va" min="0" max="5" step="0.005" value="0.02">
+        </div>
+        <div class="param-row">
+          <div class="param-header"><label>Decay</label><span class="val" id="mom-vd-val">400 ms</span></div>
+          <input type="range" id="mom-vd" min="0" max="5" step="0.01" value="0.4">
+        </div>
+        <div class="param-row">
+          <div class="param-header"><label>Sustain</label><span class="val" id="mom-vs-val">80%</span></div>
+          <input type="range" id="mom-vs" min="0" max="1" step="0.01" value="0.8">
+        </div>
+        <div class="param-row">
+          <div class="param-header"><label>Release</label><span class="val" id="mom-vr-val">900 ms</span></div>
+          <input type="range" id="mom-vr" min="0" max="10" step="0.01" value="0.9">
+        </div>
+        <div class="param-row">
+          <div class="param-header"><label>Amplitude range</label><span class="val" id="mom-vamp-val">60%</span></div>
+          <input type="range" id="mom-vamp" min="0" max="1" step="0.01" value="0.6">
+        </div>
+        <div class="param-row">
+          <div class="param-header"><label>Opacity range</label><span class="val" id="mom-valpha-val">100%</span></div>
+          <input type="range" id="mom-valpha" min="0" max="1" step="0.01" value="1">
+        </div>
+        <div class="info-text" data-info-label="the momentary envelopes">
+          A range is how far its envelope reaches: at 100% it runs from nothing to full, at 0% it has no effect. The sound envelope sets the synth's level (the reverb tail still rings out); the visual one scales the figure's size and opacity.
+        </div>
+      </div>
+
       <div class="section" id="section-lfos">
         <div class="section-label">LFOs</div>
         <div id="lfo-list"></div>
@@ -3615,6 +3675,10 @@ let params = {
   wfWidth: 0.75,   // waterfall, flat / isometric: line length, as a share of the column (centred with the recede)
   wfDir: 0,        // waterfall, circle: 0 = newest innermost, older rings grow outwards; 1 = newest outermost, older rings grow inwards
   wfHole: 0.25,    // waterfall, circle: radius of the innermost ring, as a share of the outermost
+  momOn: 0,            // momentary mode: sound + figure gated by the two envelopes below
+  momSA: 0.01, momSD: 0.3, momSS: 0.7, momSR: 0.6, momSRange: 1,   // sound ADSR (s, s, 0..1, s) + range
+  momVA: 0.02, momVD: 0.4, momVS: 0.8, momVR: 0.9,                 // visual ADSR
+  momVAmp: 0.6, momVAlpha: 1,                                      // visual size / opacity ranges
   reverbMix: 0,        // reverb dry/wet 0..1 (0 = off; audio only)
   reverbDecay: 2,      // reverb decay time in seconds (−60 dB)
   reverbPreDelay: 0.02,// reverb pre-delay in seconds
@@ -5602,8 +5666,12 @@ function blitLayer(which) {
 // Ghosts also wind the spin back in proportion, so a rotating figure leaves a
 // rotational trail rather than a stack of copies at the same angle.
 function drawFigureInto(target, phase, res, zoom, phaseBack, resCap) {
+  // The momentary visual envelope's opacity (never on an erase pass, which must clear fully).
+  const a = _eraseMode ? 1 : momAlpha;
+  if (a <= 0.002) return;
   if (waveGeometry()) {
     target.save();
+    target.globalAlpha *= a;
     target.translate(waveBox.x, waveBox.y);
     if (wavesWaterfall()) drawWaterfall(target, waveBox.w, waveBox.h, phase, zoom);
     else drawWaveStack(target, waveBox.w, waveBox.h, phase, res, zoom, WS_CURVES);
@@ -5611,6 +5679,7 @@ function drawFigureInto(target, phase, res, zoom, phaseBack, resCap) {
     return;
   }
   target.save();
+  target.globalAlpha *= a;
   target.translate(figBox.x, figBox.y);
   if (columnActive()) drawColumn(target, figBox.size, figBox.size, phase, zoom);
   else if (m4Active()) drawMode4(target, figBox.size, figBox.size, phase, true, zoom, M4_FIGURE, resCap);
@@ -7013,6 +7082,7 @@ function render(now) {
   // While LFO-modulated values are live in params, rebuild audio + sync sliders.
   pwTick(now);
   tickLFOSliders(now);
+  momTick();
 
   // Adaptive resolution and the phase step read fx/fy/animSpeed, so they are
   // computed from the modulated values rather than the base ones.
@@ -7035,6 +7105,7 @@ function render(now) {
   if (m4Active() && animating) animPhase = (animPhase + 0.004 * animSpeed) % 2;
   const drawPhase = m4Active() ? (animating ? animPhase : params.phase) : phase;
   const zoom = Math.max(ZOOM_MIN, recZoom);
+  const figZoom = zoom * Math.max(0.002, momAmp);   // the visual envelope scales the figure only
   _m4MemoPhase = NaN; _figMemoPhase = NaN; _figMemoYRes = -1; _colMemoKey = ''; _rcMemoKey = '';   // the sample memos are per-frame
 
   paintBackdrop();
@@ -7043,7 +7114,7 @@ function render(now) {
 
   if (column) {
     // The column already IS every phase at once: trails would only smear it.
-    drawFigureInto(ctx, drawPhase, res, zoom, 0);
+    drawFigureInto(ctx, drawPhase, res, figZoom, 0);
   } else if (trailKeeps() && (params.trailCount || 0) >= 1) {
     // Ghosts oldest-first so newer copies sit on top, then the live curve erases
     // its way through them and is drawn solid.
@@ -7058,18 +7129,18 @@ function render(now) {
     // crosses. The live curve does the same, then is drawn on the canvas itself.
     for (let k = n; k >= 1; k--) {
       const kp = drawPhase - k * d;
-      eraseUnderFigure(g, kp, gRes, zoom, k * d, gRes);
-      drawFigureInto(g, kp, gRes, zoom, k * d, gRes);
+      eraseUnderFigure(g, kp, gRes, figZoom, k * d, gRes);
+      drawFigureInto(g, kp, gRes, figZoom, k * d, gRes);
     }
-    eraseUnderFigure(g, drawPhase, gRes, zoom, 0, gRes);
+    eraseUnderFigure(g, drawPhase, gRes, figZoom, 0, gRes);
     blitLayer('gh');
-    drawFigureInto(ctx, drawPhase, res, zoom, 0);
+    drawFigureInto(ctx, drawPhase, res, figZoom, 0);
   } else if (trailFades()) {
     const L = beginFadeLayer();
-    drawFigureInto(L, drawPhase, res, zoom, 0);
+    drawFigureInto(L, drawPhase, res, figZoom, 0);
     blitLayer('tr');
   } else {
-    drawFigureInto(ctx, drawPhase, res, zoom, 0);
+    drawFigureInto(ctx, drawPhase, res, figZoom, 0);
   }
 
   // The diagram's own furniture, always fresh — never trailed, never faded.
@@ -8122,6 +8193,7 @@ let audioDiv = 1;                               // main cycles per wavetable cyc
 //                      recordBus → revPre → revConv → revTone → revWet ↗
 let revDry = null, revWet = null, revPre = null, revConv = null, revTone = null;
 let revBuiltDecay = 0, revBuiltAt = 0;
+let momGain = null;   // momentary sound envelope: internalGain → momGain → recordBus
 let masterGain = null;
 let noiseGain = null, noiseSrc = null;
 const NOISE_SCALE = 4;  // maps noiseAmt 0..0.1 to a sensible audio level (0..0.4)
@@ -8311,7 +8383,10 @@ function startAudio() {
   // Both are pure 0/1 switches — exactly one is open at a time.
   internalGain = audioCtx.createGain();
   externalGain = audioCtx.createGain();
-  internalGain.connect(recordBus);
+  momGain = audioCtx.createGain();
+  momGain.gain.value = momSoundLevel(momEnvAt(MOM_SND, momNow()));
+  internalGain.connect(momGain);
+  momGain.connect(recordBus);
   externalGain.connect(recordBus);
   internalGain.gain.value = inputMode === 'external' ? 0 : 1;
   externalGain.gain.value = inputMode === 'external' ? 1 : 0;
@@ -8400,7 +8475,7 @@ function stopAudio() {
   if (externalStream) { externalStream.getTracks().forEach(t => t.stop()); externalStream = null; }
   if (externalSink) { try { externalSink.pause(); externalSink.srcObject = null; } catch(e) {} externalSink = null; }
   externalAnalyser = null; externalLevel = 0;
-  internalGain = externalGain = recordBus = recDest = monitorGain = null;
+  internalGain = externalGain = recordBus = recDest = monitorGain = momGain = null;
   synthTrim = outLimiter = null;
   if (audioCtx) { audioCtx.close(); audioCtx = null; }
 }
@@ -8422,6 +8497,80 @@ function syncAudioParams() {
   // Oscillators always carry a PeriodicWave (rebuilt via pwTick when dirty);
   // frequency changes here don't require a wave rebuild.
 }
+
+// ── Momentary mode ──────────────────────────────────────────────────────────
+// Two ADSR envelopes share one gate: sound (the synth's level, on momGain) and
+// visual (the figure's size and opacity, applied in render). The gate is open
+// while any number key or MIDI note is held; each new press retriggers from the
+// current level, so fast playing never jumps. Levels are evaluated in JS from the
+// gate times; the sound envelope is also scheduled on the audio clock.
+const MOM_SND = { on: false, t0: -1, start: 0, t1: -1, rel: 0, keys: ['momSA', 'momSD', 'momSS', 'momSR'] };
+const MOM_VIS = { on: false, t0: -1, start: 0, t1: -1, rel: 0, keys: ['momVA', 'momVD', 'momVS', 'momVR'] };
+const momHeld = new Set();
+let momAmp = 1, momAlpha = 1;    // this frame's visual scale / opacity (1 = untouched)
+const momNow = () => performance.now() / 1000;
+function momADSR(e) { const [a, d, s, r] = e.keys.map(k => params[k]); return [Math.max(0.003, a || 0), Math.max(0, d || 0), Math.max(0, Math.min(1, s ?? 1)), Math.max(0.005, r || 0)]; }
+function momEnvAt(e, t) {
+  const [A, D, S, R] = momADSR(e);
+  if (e.on) {
+    let dt = t - e.t0;
+    if (dt < A) return e.start + (1 - e.start) * dt / A;
+    dt -= A;
+    return dt < D ? 1 + (S - 1) * dt / D : S;
+  }
+  if (e.t1 < 0) return 0;
+  const dt = t - e.t1;
+  return dt >= R ? 0 : e.rel * (1 - dt / R);
+}
+// Range r: the envelope moves the level between 1 − r and 1.
+const momSoundLevel = env => params.momOn ? 1 - (params.momSRange ?? 1) * (1 - env) : 1;
+
+function momScheduleSound() {
+  if (!audioCtx || !momGain) return;
+  const t = audioCtx.currentTime, g = momGain.gain, e = MOM_SND;
+  const now = momNow(), L = momSoundLevel;
+  g.cancelScheduledValues(t);
+  g.setValueAtTime(L(momEnvAt(e, now)), t);
+  if (!params.momOn) return;
+  const [A, D, S, R] = momADSR(e);
+  if (e.on) {
+    const left = Math.max(0, A - (now - e.t0));          // mid-attack after a settings change
+    if (left > 0) g.linearRampToValueAtTime(L(1), t + left);
+    if (now - e.t0 < A + D) g.linearRampToValueAtTime(L(S), t + Math.max(left, A + D - (now - e.t0)));
+  } else if (e.t1 >= 0 && now - e.t1 < R) {
+    g.linearRampToValueAtTime(L(0), t + (R - (now - e.t1)));
+  }
+}
+function momGate(open) {
+  const now = momNow();
+  [MOM_SND, MOM_VIS].forEach(e => {
+    const lvl = momEnvAt(e, now);
+    if (open) { e.start = lvl; e.t0 = now; e.on = true; }
+    else if (e.on) { e.rel = lvl; e.t1 = now; e.on = false; }
+  });
+  momScheduleSound();
+}
+function momPress(id) { if (!params.momOn) return; momHeld.add(id); momGate(true); retriggerLFOs(); }
+function momReleaseKey(id) {
+  if (!momHeld.delete(id) || momHeld.size) return;
+  momGate(false);
+}
+function momReleaseAll() { if (!momHeld.size) return; momHeld.clear(); momGate(false); }
+// Called once per frame from render().
+function momTick() {
+  if (!params.momOn) { momAmp = momAlpha = 1; return; }
+  const env = momEnvAt(MOM_VIS, momNow());
+  momAmp = 1 - (params.momVAmp ?? 0) * (1 - env);
+  momAlpha = 1 - (params.momVAlpha ?? 0) * (1 - env);
+}
+function setMomentary(on) {
+  params.momOn = on ? 1 : 0;
+  const cb = document.getElementById('mom-on'); if (cb) cb.checked = !!on;
+  momHeld.clear();
+  [MOM_SND, MOM_VIS].forEach(e => { e.on = false; e.t0 = e.t1 = -1; e.start = e.rel = 0; });
+  momScheduleSound();
+}
+window.addEventListener('blur', momReleaseAll);   // a key released in another window never sends keyup
 
 // ── Reverb ──────────────────────────────────────────────────────────────────
 // A convolution reverb on a synthetic impulse: decorrelated stereo noise under an
@@ -9288,6 +9437,31 @@ document.querySelectorAll('.wave-btn[data-m4rot]').forEach(btn => {
   btn.addEventListener('click', () => { const v = parseInt(btn.dataset.m4rot); setM4Rotate(v === 2 ? 2 : v === 1); });
 });
 
+// Momentary: the toggle and the two envelopes' sliders.
+const fmtMomTime = v => (v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s');
+const fmtMomPct = v => Math.round(v * 100) + '%';
+const MOM_SLIDERS = [
+  ['mom-sa', 'momSA', fmtMomTime], ['mom-sd', 'momSD', fmtMomTime], ['mom-ss', 'momSS', fmtMomPct],
+  ['mom-sr', 'momSR', fmtMomTime], ['mom-srange', 'momSRange', fmtMomPct],
+  ['mom-va', 'momVA', fmtMomTime], ['mom-vd', 'momVD', fmtMomTime], ['mom-vs', 'momVS', fmtMomPct],
+  ['mom-vr', 'momVR', fmtMomTime], ['mom-vamp', 'momVAmp', fmtMomPct], ['mom-valpha', 'momVAlpha', fmtMomPct],
+];
+MOM_SLIDERS.forEach(([id, key, fmt]) => {
+  document.getElementById(id).addEventListener('input', e => {
+    params[key] = parseFloat(e.target.value);
+    document.getElementById(id + '-val').textContent = fmt(params[key]);
+    momScheduleSound();
+  });
+});
+document.getElementById('mom-on').addEventListener('change', e => setMomentary(e.target.checked));
+// Number keys in momentary mode: 1–9, 0 → the first ten ratio presets, held as a
+// gate. keyup closes it; the press itself is handled in the pad-key listener.
+const MOM_KEY_RE = /^(?:Digit|Numpad)([0-9])$/;
+window.addEventListener('keyup', e => {
+  const m = MOM_KEY_RE.exec(e.code || '');
+  if (m) momReleaseKey('k' + m[1]);
+});
+
 // Reverb: params + push straight onto the live nodes.
 const REVERB_SLIDERS = [
   ['reverb-mix',      'reverbMix',      fmtReverbMix],
@@ -9719,6 +9893,12 @@ function onMidiMessage(e, srcId) {
 
   // Note messages → only from the note device
   if (!isNote) return;
+
+  // Momentary mode: any note-on opens the gate, its note-off closes it.
+  if (params.momOn) {
+    if (type === 0x90 && data2 > 0) momPress('n' + ch + ':' + data1);
+    else if (type === 0x80 || type === 0x90) momReleaseKey('n' + ch + ':' + data1);
+  }
 
   if (type === 0x90 && data2 > 0) {
     // Base frequency (MIDI mode) follows note-ons on the Note Input X-axis channel —
@@ -10757,6 +10937,8 @@ function refreshAllControls() {
   setS('dots-line', params.dotsLine ?? 1, 'dots-line-val', fmtDotSpacing);
   VISUAL_SLIDERS.forEach(([id, key, fmt]) => setS(id, params[key] ?? 0, id + '-val', fmt));
   REVERB_SLIDERS.forEach(([id, key, fmt]) => setS(id, params[key] ?? PARAM_DEFAULTS[key], id + '-val', fmt));
+  MOM_SLIDERS.forEach(([id, key, fmt]) => setS(id, params[key] ?? PARAM_DEFAULTS[key], id + '-val', fmt));
+  setMomentary(!!params.momOn);
   // A patch drawn in an advanced geometry reveals them, so its controls are visible.
   if ((params.geometry ?? 0) >= GEO_ADV0 && !advModes) setAdvModes(true);
   refreshAdvControls();
@@ -11237,7 +11419,19 @@ function typingInField(t) {
   return false;
 }
 window.addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (params.momOn && !e.shiftKey) {
+    const mk = MOM_KEY_RE.exec(e.code || '');
+    if (mk && !typingInField(e.target) && !introBlocks('pads')) {
+      e.preventDefault();
+      if (e.repeat) return;
+      const p = PRESETS[(parseInt(mk[1], 10) + 9) % 10];   // 1 → first … 0 → tenth
+      applyPreset(p.fx, p.fy);
+      momPress('k' + mk[1]);
+      return;
+    }
+  }
+  if (e.repeat) return;
   const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code || '');
   if (!m) return;
   if (typingInField(e.target) || introBlocks('pads')) return;
