@@ -492,6 +492,17 @@
     transition: width 0.05s linear;
   }
 
+  .dial-row { display: flex; justify-content: space-between; gap: 4px; margin-bottom: 10px; }
+  .param-row.dial { flex: 1 1 0; min-width: 0; align-items: center; gap: 1px; margin: 0; }
+  .param-row.dial label { color: var(--label); font-size: 10px; letter-spacing: 0.08em; }
+  .param-row.dial .val { color: var(--accent); font-size: 10px; font-weight: 500; white-space: nowrap; }
+  .dial-knob { width: 40px; height: 40px; cursor: ns-resize; touch-action: none; display: block; border-radius: 50%; }
+  .dial-knob .dial-trk { fill: none; stroke: var(--track); stroke-width: 3.5; stroke-linecap: round; }
+  .dial-knob .dial-arc { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; }
+  .dial-knob .dial-ptr { stroke: var(--text); stroke-width: 2; stroke-linecap: round; }
+  .param-row.dial:focus-within .dial-knob { outline: 2px solid var(--focus); outline-offset: 1px; }
+  .mom-keymap { font-size: 10.5px; color: var(--muted); line-height: 1.6; margin-bottom: 8px; }
+  .mom-keymap b { color: var(--label); font-weight: 500; }
   .param-row {
     display: flex;
     flex-direction: column;
@@ -3199,45 +3210,80 @@ input[type=range]::-moz-range-thumb {
           <label for="mom-on">Momentary mode</label>
         </div>
         <div class="info-text" data-info-label="momentary mode">
-          Sound and figure only appear while a note is held. Keys <strong>1</strong>–<strong>9</strong> and <strong>0</strong> play the first ten ratio presets; MIDI notes from the note input play too. While this is on, the number keys play instead of loading session pads (Shift + number still stores a pad).
+          Sound and figure only appear while a note is held: number keys <strong>1</strong>–<strong>9</strong>, <strong>0</strong>, or MIDI notes from the note input. While this is on, the number keys play instead of loading session pads (Shift + number still stores a pad).
         </div>
+
+        <div class="subsection-label">Number keys</div>
+        <div class="wave-toggle" style="margin-bottom:8px">
+          <button class="wave-btn active" data-momkeys="0" title="The first ten ratio presets">RATIOS</button>
+          <button class="wave-btn" data-momkeys="1" title="The first ten presets, folded into one octave">OCTAVE</button>
+          <button class="wave-btn" data-momkeys="2" title="Notes of a scale over a root">SCALE</button>
+        </div>
+        <div id="mom-scale-panel" style="display:none">
+          <div class="param-row">
+            <div class="param-header"><label for="mom-scale">Scale</label></div>
+            <select class="midi-select" id="mom-scale"></select>
+          </div>
+        <div class="param-row">
+          <div class="param-header"><label>Root</label><span class="val" id="mom-root-val">C3</span></div>
+          <input type="range" id="mom-root" min="24" max="72" step="1" value="48">
+        </div>
+        </div>
+        <div class="mom-keymap" id="mom-keymap" aria-live="off"></div>
+        <div class="info-text" data-info-label="the number key layouts">
+          <strong>Ratios</strong> plays the first ten presets. <strong>Octave</strong> plays the same figures with the higher voice folded into the octave above the base frequency (2:1 sounds as 1 : 0.5, 4:3 as 1 : 0.75). <strong>Scale</strong> holds Y on the root note and moves X up the scale, so each key is the just ratio of that degree: 1 is the root, 8 the octave in a seven-note scale.
+        </div>
+
         <div class="subsection-label">Sound envelope</div>
-        <div class="param-row">
-          <div class="param-header"><label>Attack</label><span class="val" id="mom-sa-val">10 ms</span></div>
-          <input type="range" id="mom-sa" min="0" max="5" step="0.005" value="0.01">
-        </div>
-        <div class="param-row">
-          <div class="param-header"><label>Decay</label><span class="val" id="mom-sd-val">300 ms</span></div>
-          <input type="range" id="mom-sd" min="0" max="5" step="0.01" value="0.3">
-        </div>
-        <div class="param-row">
-          <div class="param-header"><label>Sustain</label><span class="val" id="mom-ss-val">70%</span></div>
-          <input type="range" id="mom-ss" min="0" max="1" step="0.01" value="0.7">
-        </div>
-        <div class="param-row">
-          <div class="param-header"><label>Release</label><span class="val" id="mom-sr-val">600 ms</span></div>
-          <input type="range" id="mom-sr" min="0" max="10" step="0.01" value="0.6">
+        <div class="dial-row">
+          <div class="param-row dial" data-curve="3">
+            <label>A</label>
+            <input type="range" class="dial-input" id="mom-sa" min="0" max="5" step="0.001" value="0.01">
+            <span class="val" id="mom-sa-val">10 ms</span>
+          </div>
+          <div class="param-row dial" data-curve="3">
+            <label>D</label>
+            <input type="range" class="dial-input" id="mom-sd" min="0" max="5" step="0.001" value="0.3">
+            <span class="val" id="mom-sd-val">300 ms</span>
+          </div>
+          <div class="param-row dial" data-curve="1">
+            <label>S</label>
+            <input type="range" class="dial-input" id="mom-ss" min="0" max="1" step="0.001" value="0.7">
+            <span class="val" id="mom-ss-val">70%</span>
+          </div>
+          <div class="param-row dial" data-curve="3">
+            <label>R</label>
+            <input type="range" class="dial-input" id="mom-sr" min="0" max="10" step="0.001" value="0.6">
+            <span class="val" id="mom-sr-val">600 ms</span>
+          </div>
         </div>
         <div class="param-row">
           <div class="param-header"><label>Range</label><span class="val" id="mom-srange-val">100%</span></div>
           <input type="range" id="mom-srange" min="0" max="1" step="0.01" value="1">
         </div>
+
         <div class="subsection-label">Visual envelope</div>
-        <div class="param-row">
-          <div class="param-header"><label>Attack</label><span class="val" id="mom-va-val">20 ms</span></div>
-          <input type="range" id="mom-va" min="0" max="5" step="0.005" value="0.02">
-        </div>
-        <div class="param-row">
-          <div class="param-header"><label>Decay</label><span class="val" id="mom-vd-val">400 ms</span></div>
-          <input type="range" id="mom-vd" min="0" max="5" step="0.01" value="0.4">
-        </div>
-        <div class="param-row">
-          <div class="param-header"><label>Sustain</label><span class="val" id="mom-vs-val">80%</span></div>
-          <input type="range" id="mom-vs" min="0" max="1" step="0.01" value="0.8">
-        </div>
-        <div class="param-row">
-          <div class="param-header"><label>Release</label><span class="val" id="mom-vr-val">900 ms</span></div>
-          <input type="range" id="mom-vr" min="0" max="10" step="0.01" value="0.9">
+        <div class="dial-row">
+          <div class="param-row dial" data-curve="3">
+            <label>A</label>
+            <input type="range" class="dial-input" id="mom-va" min="0" max="5" step="0.001" value="0.02">
+            <span class="val" id="mom-va-val">20 ms</span>
+          </div>
+          <div class="param-row dial" data-curve="3">
+            <label>D</label>
+            <input type="range" class="dial-input" id="mom-vd" min="0" max="5" step="0.001" value="0.4">
+            <span class="val" id="mom-vd-val">400 ms</span>
+          </div>
+          <div class="param-row dial" data-curve="1">
+            <label>S</label>
+            <input type="range" class="dial-input" id="mom-vs" min="0" max="1" step="0.001" value="0.8">
+            <span class="val" id="mom-vs-val">80%</span>
+          </div>
+          <div class="param-row dial" data-curve="3">
+            <label>R</label>
+            <input type="range" class="dial-input" id="mom-vr" min="0" max="10" step="0.001" value="0.9">
+            <span class="val" id="mom-vr-val">900 ms</span>
+          </div>
         </div>
         <div class="param-row">
           <div class="param-header"><label>Amplitude range</label><span class="val" id="mom-vamp-val">60%</span></div>
@@ -3248,7 +3294,42 @@ input[type=range]::-moz-range-thumb {
           <input type="range" id="mom-valpha" min="0" max="1" step="0.01" value="1">
         </div>
         <div class="info-text" data-info-label="the momentary envelopes">
-          A range is how far its envelope reaches: at 100% it runs from nothing to full, at 0% it has no effect. The sound envelope sets the synth's level (the reverb tail still rings out); the visual one scales the figure's size and opacity.
+          A range is how far its envelope reaches: at 100% it runs from nothing to full, at 0% it has no effect. The sound envelope sets the synth's level (the reverb tail still rings out); the visual one scales the figure's size and opacity. Drag a dial up or down (Shift for fine), or focus it and use the arrow keys; double-click resets it.
+        </div>
+
+        <div class="lfo-panel" id="mom-mod-panel" style="margin-bottom:8px">
+          <div class="lfo-header"><span class="lfo-num">MOD ENVELOPE</span></div>
+          <div class="dial-row">
+            <div class="param-row dial" data-curve="3">
+              <label>A</label>
+              <input type="range" class="dial-input" id="mom-ma" min="0" max="5" step="0.001" value="0.05">
+              <span class="val" id="mom-ma-val">50 ms</span>
+            </div>
+            <div class="param-row dial" data-curve="3">
+              <label>D</label>
+              <input type="range" class="dial-input" id="mom-md" min="0" max="5" step="0.001" value="0.6">
+              <span class="val" id="mom-md-val">600 ms</span>
+            </div>
+            <div class="param-row dial" data-curve="1">
+              <label>S</label>
+              <input type="range" class="dial-input" id="mom-ms" min="0" max="1" step="0.001" value="0.3">
+              <span class="val" id="mom-ms-val">30%</span>
+            </div>
+            <div class="param-row dial" data-curve="3">
+              <label>R</label>
+              <input type="range" class="dial-input" id="mom-mr" min="0" max="10" step="0.001" value="1">
+              <span class="val" id="mom-mr-val">1.00 s</span>
+            </div>
+          </div>
+          <div class="param-row">
+            <div class="param-header"><label>Depth</label><span class="val" id="mom-mdepth-val">100%</span></div>
+            <input type="range" id="mom-mdepth" min="-1" max="1" step="0.01" value="1">
+          </div>
+          <div class="lfo-target-list"></div>
+          <button class="map-add-btn" data-role="add-target">+ add target</button>
+        </div>
+        <div class="info-text" data-info-label="the mod envelope">
+          Played by the same notes, and assignable like an LFO to any number of parameters. Without a range of its own it pushes each target up from its control's value by Depth × the full span (negative Depth pulls it down); with a range it sweeps from one end of that range to the other.
         </div>
       </div>
 
@@ -3679,6 +3760,10 @@ let params = {
   momSA: 0.01, momSD: 0.3, momSS: 0.7, momSR: 0.6, momSRange: 1,   // sound ADSR (s, s, 0..1, s) + range
   momVA: 0.02, momVD: 0.4, momVS: 0.8, momVR: 0.9,                 // visual ADSR
   momVAmp: 0.6, momVAlpha: 1,                                      // visual size / opacity ranges
+  momMA: 0.05, momMD: 0.6, momMS: 0.3, momMR: 1, momMDepth: 1,     // mod envelope ADSR + depth (−1..1)
+  momKeys: 0,          // number keys: 0 = first ten presets, 1 = folded to one octave, 2 = scale
+  momScale: 0,         // scale index (MOM_SCALES) for momKeys 2
+  momRoot: 48,         // root MIDI note for momKeys 2
   reverbMix: 0,        // reverb dry/wet 0..1 (0 = off; audio only)
   reverbDecay: 2,      // reverb decay time in seconds (−60 dB)
   reverbPreDelay: 0.02,// reverb pre-delay in seconds
@@ -8017,6 +8102,7 @@ function lfoOutput(lfo) {
 function applyLFOs() {
   const keys = new Set();
   lfos.forEach(l => l.assignments.forEach(k => keys.add(k)));
+  modEnv.assignments.forEach(k => keys.add(k));
   keys.forEach(k => _lfoSaved[k] = lfoGet(k));
   _lfoSavedKeys = keys;
   lfos.forEach(lfo => {
@@ -8034,6 +8120,26 @@ function applyLFOs() {
       if (st) nv = Math.max(lo, Math.min(hi, Math.round(nv / st) * st));
       lfoSet(key, nv);
     });
+  });
+  applyModEnv();
+}
+
+// The mod envelope, on top of the LFOs. Without a range of its own it pushes the
+// target from its (LFO-modulated) value by env × depth × the full span; with one,
+// it sweeps that range from the low end (high end for a negative depth).
+function applyModEnv() {
+  if (!modEnv.assignments.length) return;
+  const env = momEnvAt(MOM_MOD, momNow());
+  const depth = Math.max(-1, Math.min(1, params.momMDepth ?? 1));
+  modEnv.assignments.forEach(key => {
+    const r = lfoRange(modEnv, key); if (!r) return;
+    const [lo, hi] = r;
+    const own = !!modEnv.ranges[key];
+    const base = own ? (depth >= 0 ? lo : hi) : lfoGet(key);
+    let nv = Math.max(lo, Math.min(hi, base + env * depth * (hi - lo)));
+    const st = targetStep(key);
+    if (st) nv = Math.max(lo, Math.min(hi, Math.round(nv / st) * st));
+    lfoSet(key, nv);
   });
 }
 
@@ -8169,9 +8275,9 @@ function renderLFOTargets(lfo) {
         });
         return inp;
       };
-      range.appendChild(mk(0, (t.label || key) + ': lowest value this LFO reaches'));
+      range.appendChild(mk(0, (t.label || key) + ': lowest value this modulator reaches'));
       const dash = document.createElement('span'); dash.textContent = '→'; range.appendChild(dash);
-      range.appendChild(mk(1, (t.label || key) + ': highest value this LFO reaches'));
+      range.appendChild(mk(1, (t.label || key) + ': highest value this modulator reaches'));
       const rs = document.createElement('button');
       rs.className = 'map-rangecc-btn'; rs.textContent = '↺'; rs.title = 'Full range';
       rs.addEventListener('click', () => { delete lfo.ranges[key]; renderLFOTargets(lfo); });
@@ -8313,8 +8419,8 @@ function applyEqLoudness() {
   const dEl = document.getElementById('eq-loud-depth'); if (dEl) dEl.disabled = !on;
   if (!audioCtx || !eqGainX || !eqGainY) return;
   const t = audioCtx.currentTime;
-  eqGainX.gain.setTargetAtTime(elcGain(params.fx * baseFreq), t, 0.03);
-  eqGainY.gain.setTargetAtTime(elcGain(params.fy * baseFreq), t, 0.03);
+  eqGainX.gain.setTargetAtTime(elcGain(params.fx * audioBase()), t, 0.03);
+  eqGainY.gain.setTargetAtTime(elcGain(params.fy * audioBase()), t, 0.03);
 }
 
 // Apply the current channel mode to the live panners (and reflect on toggle).
@@ -8409,12 +8515,12 @@ function startAudio() {
   panX.pan.value = audioStereo ? -1 : 0;
   panX.connect(synthTrim);
   eqGainX = audioCtx.createGain();
-  eqGainX.gain.value = elcGain(params.fx * baseFreq);
+  eqGainX.gain.value = elcGain(params.fx * audioBase());
   eqGainX.connect(panX);
 
   audioDiv = lapDiv();
   oscX = makeVoice(audioCtx);
-  oscX.frequency.value = params.fx * baseFreq / audioDiv;
+  oscX.frequency.value = params.fx * audioBase() / audioDiv;
   oscX.connect(eqGainX);
   oscX.start();
 
@@ -8423,11 +8529,11 @@ function startAudio() {
   panY.pan.value = audioStereo ? 1 : 0;
   panY.connect(synthTrim);
   eqGainY = audioCtx.createGain();
-  eqGainY.gain.value = elcGain(params.fy * baseFreq);
+  eqGainY.gain.value = elcGain(params.fy * audioBase());
   eqGainY.connect(panY);
 
   oscY = makeVoice(audioCtx);
-  oscY.frequency.value = params.fy * baseFreq / audioDiv;
+  oscY.frequency.value = params.fy * audioBase() / audioDiv;
   oscY.connect(eqGainY);
   oscY.start();
 
@@ -8482,8 +8588,8 @@ function stopAudio() {
 
 function syncAudioParams() {
   applyEqLoudness();
-  const fxHz = params.fx * baseFreq;
-  const fyHz = params.fy * baseFreq;
+  const fxHz = params.fx * audioBase();
+  const fyHz = params.fy * audioBase();
   document.getElementById('audio-fx-hz').textContent = Math.round(fxHz) + ' Hz';
   document.getElementById('audio-fy-hz').textContent = Math.round(fyHz) + ' Hz';
   updateIntervalLabel();
@@ -8506,6 +8612,10 @@ function syncAudioParams() {
 // gate times; the sound envelope is also scheduled on the audio clock.
 const MOM_SND = { on: false, t0: -1, start: 0, t1: -1, rel: 0, keys: ['momSA', 'momSD', 'momSS', 'momSR'] };
 const MOM_VIS = { on: false, t0: -1, start: 0, t1: -1, rel: 0, keys: ['momVA', 'momVD', 'momVS', 'momVR'] };
+const MOM_MOD = { on: false, t0: -1, start: 0, t1: -1, rel: 0, keys: ['momMA', 'momMD', 'momMS', 'momMR'] };
+const MOM_ENVS = [MOM_SND, MOM_VIS, MOM_MOD];
+// The mod envelope's targets, LFO-style (renderLFOTargets edits this object too).
+const modEnv = { assignments: [], ranges: {}, _panel: null };
 const momHeld = new Set();
 let momAmp = 1, momAlpha = 1;    // this frame's visual scale / opacity (1 = untouched)
 const momNow = () => performance.now() / 1000;
@@ -8543,7 +8653,7 @@ function momScheduleSound() {
 }
 function momGate(open) {
   const now = momNow();
-  [MOM_SND, MOM_VIS].forEach(e => {
+  MOM_ENVS.forEach(e => {
     const lvl = momEnvAt(e, now);
     if (open) { e.start = lvl; e.t0 = now; e.on = true; }
     else if (e.on) { e.rel = lvl; e.t1 = now; e.on = false; }
@@ -8567,10 +8677,72 @@ function setMomentary(on) {
   params.momOn = on ? 1 : 0;
   const cb = document.getElementById('mom-on'); if (cb) cb.checked = !!on;
   momHeld.clear();
-  [MOM_SND, MOM_VIS].forEach(e => { e.on = false; e.t0 = e.t1 = -1; e.start = e.rel = 0; });
+  MOM_ENVS.forEach(e => { e.on = false; e.t0 = e.t1 = -1; e.start = e.rel = 0; });
+  if (!on) setMomPitch(1);
   momScheduleSound();
 }
-window.addEventListener('blur', momReleaseAll);   // a key released in another window never sends keyup
+window.addEventListener('blur', momReleaseAll);
+
+// ── Number-key layouts ──────────────────────────────────────────────────────
+// momPitch scales both oscillators' frequencies (audio only): the folded octave
+// and the scale root are pitch moves, while the figure keeps the integer ratio.
+let momPitch = 1;
+function audioBase() { return baseFreq * momPitch; }
+function setMomPitch(k) {
+  if (momPitch === k) return;
+  momPitch = k;
+  syncAudioParams();
+}
+const MOM_SCALES = [
+  ['Major', [0, 2, 4, 5, 7, 9, 11]], ['Natural minor', [0, 2, 3, 5, 7, 8, 10]], ['Harmonic minor', [0, 2, 3, 5, 7, 8, 11]],
+  ['Dorian', [0, 2, 3, 5, 7, 9, 10]], ['Phrygian', [0, 1, 3, 5, 7, 8, 10]], ['Lydian', [0, 2, 4, 6, 7, 9, 11]],
+  ['Mixolydian', [0, 2, 4, 5, 7, 9, 10]], ['Major pentatonic', [0, 2, 4, 7, 9]], ['Minor pentatonic', [0, 3, 5, 7, 10]],
+  ['Blues', [0, 3, 5, 6, 7, 10]], ['Whole tone', [0, 2, 4, 6, 8, 10]], ['Chromatic', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]],
+];
+const intGcd = (a, b) => (b ? intGcd(b, a % b) : a);
+const fmtOct = v => String(+v.toFixed(3));
+// What key slot i (0 = key 1 … 9 = key 0) plays: the figure's ratio, the audio
+// pitch factor, and a short label.
+function momKeyRatio(i) {
+  const mode = params.momKeys | 0;
+  if (mode === 2) {
+    const sc = (MOM_SCALES[params.momScale | 0] || MOM_SCALES[0])[1];
+    const st = sc[i % sc.length] + 12 * Math.floor(i / sc.length);
+    const r = SEMITONE_RATIOS[st % 12];
+    let fx = r.fx * Math.pow(2, Math.floor(st / 12)), fy = r.fy;
+    const g = intGcd(fx, fy); fx /= g; fy /= g;
+    const root = params.momRoot ?? 48;
+    // Y sits on the root note, X on the scale degree above it.
+    return { fx, fy, pitch: noteToHz(root) / (fy * baseFreq), label: noteToName(root + st) + ' ' + fx + ':' + fy };
+  }
+  const p = PRESETS[i];
+  if (mode === 1) {
+    const k = Math.pow(2, Math.floor(Math.log2(Math.max(p.fx, p.fy))));
+    return { fx: p.fx, fy: p.fy, pitch: 1 / k, label: fmtOct(p.fx / k) + ' : ' + fmtOct(p.fy / k) };
+  }
+  return { fx: p.fx, fy: p.fy, pitch: 1, label: p.label };
+}
+function momPlayKey(i) {
+  const r = momKeyRatio(i);
+  momPitch = r.pitch;              // applyPreset → syncAudioParams picks it up
+  applyPreset(r.fx, r.fy);
+}
+function renderMomKeymap() {
+  const el = document.getElementById('mom-keymap'); if (!el) return;
+  const parts = [];
+  for (let i = 0; i < 10; i++) parts.push(`<b>${(i + 1) % 10}</b> ${momKeyRatio(i).label}`);
+  el.innerHTML = parts.join(' · ');
+}
+function setMomKeys(mode) {
+  params.momKeys = Math.max(0, Math.min(2, mode | 0));
+  document.querySelectorAll('[data-momkeys]').forEach(b => {
+    const on = +b.dataset.momkeys === params.momKeys;
+    b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const sp = document.getElementById('mom-scale-panel'); if (sp) sp.style.display = params.momKeys === 2 ? '' : 'none';
+  if (params.momKeys === 0) setMomPitch(1);
+  renderMomKeymap();
+}   // a key released in another window never sends keyup
 
 // ── Reverb ──────────────────────────────────────────────────────────────────
 // A convolution reverb on a synthetic impulse: decorrelated stereo noise under an
@@ -9445,6 +9617,9 @@ const MOM_SLIDERS = [
   ['mom-sr', 'momSR', fmtMomTime], ['mom-srange', 'momSRange', fmtMomPct],
   ['mom-va', 'momVA', fmtMomTime], ['mom-vd', 'momVD', fmtMomTime], ['mom-vs', 'momVS', fmtMomPct],
   ['mom-vr', 'momVR', fmtMomTime], ['mom-vamp', 'momVAmp', fmtMomPct], ['mom-valpha', 'momVAlpha', fmtMomPct],
+  ['mom-ma', 'momMA', fmtMomTime], ['mom-md', 'momMD', fmtMomTime], ['mom-ms', 'momMS', fmtMomPct],
+  ['mom-mr', 'momMR', fmtMomTime], ['mom-mdepth', 'momMDepth', fmtMomPct],
+  ['mom-root', 'momRoot', v => noteToName(Math.round(v))],
 ];
 MOM_SLIDERS.forEach(([id, key, fmt]) => {
   document.getElementById(id).addEventListener('input', e => {
@@ -9454,6 +9629,19 @@ MOM_SLIDERS.forEach(([id, key, fmt]) => {
   });
 });
 document.getElementById('mom-on').addEventListener('change', e => setMomentary(e.target.checked));
+document.querySelectorAll('[data-momkeys]').forEach(b => b.addEventListener('click', () => setMomKeys(+b.dataset.momkeys)));
+{
+  const sel = document.getElementById('mom-scale');
+  MOM_SCALES.forEach(([name], i) => { const o = document.createElement('option'); o.value = i; o.textContent = name; sel.appendChild(o); });
+  sel.addEventListener('change', () => { params.momScale = +sel.value; renderMomKeymap(); });
+  document.getElementById('mom-root').addEventListener('input', renderMomKeymap);
+}
+modEnv._panel = document.getElementById('mom-mod-panel');
+modEnv._panel.querySelector('[data-role=add-target]').addEventListener('click', () => {
+  const opt = LFO_TARGET_OPTIONS.find(o => !modEnv.assignments.includes(o[0])) || LFO_TARGET_OPTIONS[0];
+  modEnv.assignments.push(opt[0]);
+  renderLFOTargets(modEnv);
+});
 // Number keys in momentary mode: 1–9, 0 → the first ten ratio presets, held as a
 // gate. keyup closes it; the press itself is handled in the pad-key listener.
 const MOM_KEY_RE = /^(?:Digit|Numpad)([0-9])$/;
@@ -9777,8 +9965,8 @@ function updateIntervalLabel() {
   if (!el) return;
   if (!showInterval) { el.textContent = ''; return; }
 
-  const fxHz = params.fx * baseFreq;
-  const fyHz = params.fy * baseFreq;
+  const fxHz = params.fx * audioBase();
+  const fyHz = params.fy * audioBase();
   const result = freqRatioToCents(fyHz, fxHz);
   if (!result) { el.textContent = ''; return; }
 
@@ -10064,11 +10252,11 @@ function revealControl(el) {
 let _lastLFOSliderTick = 0;
 
 function lfoHasSynthTargets() {
-  return lfos.some(lfo => lfo.assignments.some(k => LFO_SYNTH_KEYS.includes(k)));
+  return [...lfos, modEnv].some(m => m.assignments.some(k => LFO_SYNTH_KEYS.includes(k)));
 }
 
 function lfoHasAnyTarget() {
-  return lfos.some(lfo => lfo.assignments.length > 0);
+  return [...lfos, modEnv].some(m => m.assignments.length > 0);
 }
 
 // Called with LFO-modulated params live — updates DOM sliders so they track modulation.
@@ -10077,7 +10265,7 @@ function tickLFOSliders(now) {
   if (now - _lastLFOSliderTick < 50) return;
   _lastLFOSliderTick = now;
   const keys = new Set();
-  lfos.forEach(lfo => lfo.assignments.forEach(k => keys.add(k)));
+  [...lfos, modEnv].forEach(m => m.assignments.forEach(k => keys.add(k)));
   keys.forEach(key => {
     const m = PARAM_UI[key];
     if (!m) return;
@@ -10850,8 +11038,8 @@ function pwTick(now) {
   if (lapDiv() !== audioDiv) {
     audioDiv = lapDiv();
     const t = audioCtx.currentTime, d = audioDiv;
-    oscX.frequency.setValueAtTime(params.fx * baseFreq / d, t);
-    oscY.frequency.setValueAtTime(params.fy * baseFreq / d, t);
+    oscX.frequency.setValueAtTime(params.fx * audioBase() / d, t);
+    oscY.frequency.setValueAtTime(params.fy * audioBase() / d, t);
     _lastPwBuild = now; pwDirty = false;
     applyPeriodicWave(true);
     return;
@@ -10877,6 +11065,7 @@ function serializePreset() {
     eqLoudness, eqLoudDepth, recFadeIn, recFadeOut, wavRootNote,
     baseFreq, baseFreqMode,
     strokeHSL: { ...strokeHSL },
+    modEnv: { assignments: [...modEnv.assignments], ranges: JSON.parse(JSON.stringify(modEnv.ranges)) },
     lfos: lfos.map(l => ({ wave: l.wave, freq: l.freq, depth: l.depth, retrigger: l.retrigger, assignments: [...l.assignments], ranges: JSON.parse(JSON.stringify(l.ranges || {})) })),
     mappings: midiMappings.map(m => ({ key: m.key, ccNum: m.ccNum, lo: m.lo, hi: m.hi, loCc: m.loCc, hiCc: m.hiCc })),
     pins: [...pinnedKeys],
@@ -10939,6 +11128,10 @@ function refreshAllControls() {
   REVERB_SLIDERS.forEach(([id, key, fmt]) => setS(id, params[key] ?? PARAM_DEFAULTS[key], id + '-val', fmt));
   MOM_SLIDERS.forEach(([id, key, fmt]) => setS(id, params[key] ?? PARAM_DEFAULTS[key], id + '-val', fmt));
   setMomentary(!!params.momOn);
+  document.getElementById('mom-scale').value = params.momScale | 0;
+  setMomKeys(params.momKeys | 0);
+  if (modEnv._panel) renderLFOTargets(modEnv);
+  syncDials();
   // A patch drawn in an advanced geometry reveals them, so its controls are visible.
   if ((params.geometry ?? 0) >= GEO_ADV0 && !advModes) setAdvModes(true);
   refreshAdvControls();
@@ -11047,6 +11240,15 @@ function applyPresetDataRaw(d) {
   if (typeof d.baseFreq === 'number') baseFreq = d.baseFreq;
   if (d.strokeHSL) strokeHSL = { ...d.strokeHSL };
   else if (d.params && d.params.strokeColor) strokeHSL = hexToHsl(d.params.strokeColor);
+  {
+    const me = d.modEnv || {};
+    modEnv.assignments = Array.isArray(me.assignments) ? me.assignments.filter(k => VEL_RANGES[k]) : [];
+    modEnv.ranges = {};
+    if (me.ranges && typeof me.ranges === 'object') for (const k in me.ranges) {
+      const r = me.ranges[k];
+      if (VEL_RANGES[k] && Array.isArray(r) && r.length === 2 && r.every(Number.isFinite)) modEnv.ranges[k] = [r[0], r[1]];
+    }
+  }
   if (Array.isArray(d.lfos)) d.lfos.forEach((ld, i) => {
     if (!lfos[i]) return;
     lfos[i].wave = ld.wave || 'sine';
@@ -11425,8 +11627,7 @@ window.addEventListener('keydown', e => {
     if (mk && !typingInField(e.target) && !introBlocks('pads')) {
       e.preventDefault();
       if (e.repeat) return;
-      const p = PRESETS[(parseInt(mk[1], 10) + 9) % 10];   // 1 → first … 0 → tenth
-      applyPreset(p.fx, p.fy);
+      momPlayKey((parseInt(mk[1], 10) + 9) % 10);   // key 1 → first slot … 0 → tenth
       momPress('k' + mk[1]);
       return;
     }
@@ -13741,12 +13942,87 @@ function introDrawGhost() {
   ctx.restore();
 }
 
+// ── Dials ───────────────────────────────────────────────────────────────────
+// A .param-row.dial keeps its range input as the value (visually hidden, still
+// focusable, so arrow keys and every existing handler work) and draws a knob for
+// it. Drag up/down to turn (Shift: fine); double-click resets. data-curve bends
+// the travel so short times get most of the turn.
+const DIAL_SWEEP = 0.75 * Math.PI * 2;   // 270°
+function dialPolar(a, r) { return [20 + r * Math.sin(a), 20 - r * Math.cos(a)]; }
+function dialArc(a0, a1, r) {
+  const [x0, y0] = dialPolar(a0, r), [x1, y1] = dialPolar(a1, r);
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
+function dialP(row) {
+  const inp = row._dialInput, lo = +inp.min, hi = +inp.max, c = +row.dataset.curve || 1;
+  return Math.pow(Math.max(0, Math.min(1, (+inp.value - lo) / (hi - lo))), 1 / c);
+}
+function drawDial(row) {
+  const p = dialP(row), a0 = -DIAL_SWEEP / 2, a = a0 + p * DIAL_SWEEP;
+  row._dialArc.setAttribute('d', p > 0.002 ? dialArc(a0, a, 15) : '');
+  const [x, y] = dialPolar(a, 11);
+  row._dialPtr.setAttribute('x2', x.toFixed(2)); row._dialPtr.setAttribute('y2', y.toFixed(2));
+}
+function syncDials() { document.querySelectorAll('.param-row.dial').forEach(r => r._dialInput && drawDial(r)); }
+function initDials() {
+  const NS = 'http://www.w3.org/2000/svg';
+  document.querySelectorAll('.param-row.dial').forEach(row => {
+    const inp = row.querySelector('input[type=range]');
+    if (!inp || row._dialInput) return;
+    row._dialInput = inp;
+    inp.classList.add('sr-only');
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 40 40'); svg.setAttribute('class', 'dial-knob'); svg.setAttribute('aria-hidden', 'true');
+    const trk = document.createElementNS(NS, 'path');
+    trk.setAttribute('class', 'dial-trk'); trk.setAttribute('d', dialArc(-DIAL_SWEEP / 2, DIAL_SWEEP / 2, 15));
+    const arc = document.createElementNS(NS, 'path'); arc.setAttribute('class', 'dial-arc');
+    const ptr = document.createElementNS(NS, 'line'); ptr.setAttribute('class', 'dial-ptr');
+    ptr.setAttribute('x1', '20'); ptr.setAttribute('y1', '20');
+    svg.append(trk, arc, ptr);
+    row.insertBefore(svg, inp);
+    row._dialArc = arc; row._dialPtr = ptr;
+    const setP = p => {
+      const lo = +inp.min, hi = +inp.max, c = +row.dataset.curve || 1;
+      inp.value = lo + (hi - lo) * Math.pow(Math.max(0, Math.min(1, p)), c);
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    let drag = null;
+    svg.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      svg.setPointerCapture(e.pointerId);
+      inp.focus({ preventScroll: true });
+      drag = { y: e.clientY, p: dialP(row) };
+    });
+    svg.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const scale = e.shiftKey ? 600 : 150;
+      // Re-anchor on every move so pressing / releasing Shift mid-drag doesn't jump.
+      drag.p = Math.max(0, Math.min(1, drag.p + (drag.y - e.clientY) / scale)); drag.y = e.clientY;
+      setP(drag.p);
+    });
+    const end = () => { drag = null; };
+    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+    svg.addEventListener('dblclick', () => { inp.value = inp.defaultValue; inp.dispatchEvent(new Event('input', { bubbles: true })); });
+    // Keys step along the dial's own travel, not the input's fine step.
+    inp.addEventListener('keydown', e => {
+      const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 }[e.key];
+      if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); setP(e.key === 'End' ? 1 : 0); return; }
+      if (!d) return;
+      e.preventDefault();
+      setP(dialP(row) + d * (e.shiftKey ? 0.005 : 0.02));
+    });
+    inp.addEventListener('input', () => drawDial(row));
+    drawDial(row);
+  });
+}
+
 window.addEventListener('keydown', e => {
   if (!intro || e.key !== 'Escape' || e.defaultPrevented) return;
   if (!psEl.hidden || !document.getElementById('ro-pop').hidden) return;
   quitIntro();
 });
 
+initDials();
 initInfoToggles();
 initControlLabels();
 initSectionHeaders();
